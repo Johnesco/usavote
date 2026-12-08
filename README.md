@@ -11,30 +11,30 @@ These show the Nov. 3, 2026 general election, on the same code as Texas, with ea
 
 | State | Pages | View | What to know |
 |---|---|---|---|
-| Kansas | [`kansas.html`](https://johnesco.github.io/usavote/kansas.html), [`kansas-voters.html`](https://johnesco.github.io/usavote/kansas-voters.html) | By county and by precinct | Precinct columns are estimates from the 2024 presidential vote on 2024 lines ([IKE Lab](https://ike-lab.com/electionresults.html), CC-BY). Provisional ballots aren't counted yet, so pages say "led". |
-| South Carolina | [`south-carolina.html`](https://johnesco.github.io/usavote/south-carolina.html), [`south-carolina-voters.html`](https://johnesco.github.io/usavote/south-carolina-voters.html) | By county and by precinct | 2026 U.S. Senate votes placed on Census 2020 voting districts. About 3.6% of votes are shared out by rule, and those precincts are marked. |
-| Ohio | [`ohio.html`](https://johnesco.github.io/usavote/ohio.html), [`ohio-voters.html`](https://johnesco.github.io/usavote/ohio-voters.html) | By county | Partial: 102,148 ballots outstanding when the state's file was written, so pages say "led". |
-| Iowa | [`iowa.html`](https://johnesco.github.io/usavote/iowa.html), [`iowa-voters.html`](https://johnesco.github.io/usavote/iowa-voters.html) | By county | All counties reporting. |
-| New Mexico | [`new-mexico.html`](https://johnesco.github.io/usavote/new-mexico.html), [`new-mexico-voters.html`](https://johnesco.github.io/usavote/new-mexico-voters.html) | By county | All counties reporting. |
-| Idaho | [`idaho.html`](https://johnesco.github.io/usavote/idaho.html), [`idaho-voters.html`](https://johnesco.github.io/usavote/idaho-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. |
-| Georgia | [`georgia.html`](https://johnesco.github.io/usavote/georgia.html), [`georgia-voters.html`](https://johnesco.github.io/usavote/georgia-voters.html) | By county | Partial, so pages say "led". 2026 votes matched Census districts too poorly for a precinct view. |
-| South Dakota | [`south-dakota.html`](https://johnesco.github.io/usavote/south-dakota.html), [`south-dakota-voters.html`](https://johnesco.github.io/usavote/south-dakota-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. State terms allow "personal or informational use". |
-| California | [`california.html`](https://johnesco.github.io/usavote/california.html), [`california-voters.html`](https://johnesco.github.io/usavote/california-voters.html) | By county | Partial: about 3 million ballots were still to count, so pages say "led". Opens on Governor; no U.S. Senate race this year. State terms call site information public domain "unless otherwise indicated". |
-| Rhode Island | [`rhode-island.html`](https://johnesco.github.io/usavote/rhode-island.html), [`rhode-island-voters.html`](https://johnesco.github.io/usavote/rhode-island-voters.html) | By county, from towns | Partial, so pages say "led". Governor is left out: an independent finished second. State terms say compiled information "may be distributed or copied". |
-| Vermont | [`vermont.html`](https://johnesco.github.io/usavote/vermont.html), [`vermont-voters.html`](https://johnesco.github.io/usavote/vermont-voters.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Terms are silent on reuse. |
-| West Virginia | [`west-virginia.html`](https://johnesco.github.io/usavote/west-virginia.html), [`west-virginia-voters.html`](https://johnesco.github.io/usavote/west-virginia-voters.html) | By county | U.S. Senate only, the one statewide race between candidates. Terms are silent on reuse. |
-| Louisiana | [`louisiana.html`](https://johnesco.github.io/usavote/louisiana.html) | By parish (the page calls them counties) | U.S. Senate only, the one statewide race between candidates. Official results. Terms are silent on reuse. |
-| Virginia | [`virginia.html`](https://johnesco.github.io/usavote/virginia.html) | By county and independent city | U.S. Senate, the one statewide race between candidates, and U.S. House added up by locality. The election office's footer says "All rights reserved" with no terms; the owner chose to build it. |
-| Alabama | [`alabama.html`](https://johnesco.github.io/usavote/alabama.html) | By county, from precincts | U.S. Senate, Governor and nine more statewide races, and U.S. House. No statewide totals in the files to check against. Terms are silent on reuse. |
-| New Hampshire | [`new-hampshire.html`](https://johnesco.github.io/usavote/new-hampshire.html) | By county, from towns and wards | U.S. Senate, Governor, and U.S. House added up by county. The Secretary of State's footer says "All rights reserved" with no terms; the owner chose to build it. |
-| Connecticut | [`connecticut.html`](https://johnesco.github.io/usavote/connecticut.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Governor and four more statewide races, and U.S. House; cross-endorsed candidates' lines added together. Terms are silent on reuse. |
-| Delaware | [`delaware.html`](https://johnesco.github.io/usavote/delaware.html) | By county | U.S. Senate, U.S. House and three statewide races, official. Only three counties. Statewide totals checked against the state's public-domain results file. |
+| Kansas | [`kansas.html`](https://iamnotastone.com/usavote/kansas.html), [`kansas-voters.html`](https://iamnotastone.com/usavote/kansas-voters.html) | By county and by precinct | Precinct columns are estimates from the 2024 presidential vote on 2024 lines ([IKE Lab](https://ike-lab.com/electionresults.html), CC-BY). Provisional ballots aren't counted yet, so pages say "led". |
+| South Carolina | [`south-carolina.html`](https://iamnotastone.com/usavote/south-carolina.html), [`south-carolina-voters.html`](https://iamnotastone.com/usavote/south-carolina-voters.html) | By county and by precinct | 2026 U.S. Senate votes placed on Census 2020 voting districts. About 3.6% of votes are shared out by rule, and those precincts are marked. |
+| Ohio | [`ohio.html`](https://iamnotastone.com/usavote/ohio.html), [`ohio-voters.html`](https://iamnotastone.com/usavote/ohio-voters.html) | By county | Partial: 102,148 ballots outstanding when the state's file was written, so pages say "led". |
+| Iowa | [`iowa.html`](https://iamnotastone.com/usavote/iowa.html), [`iowa-voters.html`](https://iamnotastone.com/usavote/iowa-voters.html) | By county | All counties reporting. |
+| New Mexico | [`new-mexico.html`](https://iamnotastone.com/usavote/new-mexico.html), [`new-mexico-voters.html`](https://iamnotastone.com/usavote/new-mexico-voters.html) | By county | All counties reporting. |
+| Idaho | [`idaho.html`](https://iamnotastone.com/usavote/idaho.html), [`idaho-voters.html`](https://iamnotastone.com/usavote/idaho-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. |
+| Georgia | [`georgia.html`](https://iamnotastone.com/usavote/georgia.html), [`georgia-voters.html`](https://iamnotastone.com/usavote/georgia-voters.html) | By county | Partial, so pages say "led". 2026 votes matched Census districts too poorly for a precinct view. |
+| South Dakota | [`south-dakota.html`](https://iamnotastone.com/usavote/south-dakota.html), [`south-dakota-voters.html`](https://iamnotastone.com/usavote/south-dakota-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. State terms allow "personal or informational use". |
+| California | [`california.html`](https://iamnotastone.com/usavote/california.html), [`california-voters.html`](https://iamnotastone.com/usavote/california-voters.html) | By county | Partial: about 3 million ballots were still to count, so pages say "led". Opens on Governor; no U.S. Senate race this year. State terms call site information public domain "unless otherwise indicated". |
+| Rhode Island | [`rhode-island.html`](https://iamnotastone.com/usavote/rhode-island.html), [`rhode-island-voters.html`](https://iamnotastone.com/usavote/rhode-island-voters.html) | By county, from towns | Partial, so pages say "led". Governor is left out: an independent finished second. State terms say compiled information "may be distributed or copied". |
+| Vermont | [`vermont.html`](https://iamnotastone.com/usavote/vermont.html), [`vermont-voters.html`](https://iamnotastone.com/usavote/vermont-voters.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Terms are silent on reuse. |
+| West Virginia | [`west-virginia.html`](https://iamnotastone.com/usavote/west-virginia.html), [`west-virginia-voters.html`](https://iamnotastone.com/usavote/west-virginia-voters.html) | By county | U.S. Senate only, the one statewide race between candidates. Terms are silent on reuse. |
+| Louisiana | [`louisiana.html`](https://iamnotastone.com/usavote/louisiana.html) | By parish (the page calls them counties) | U.S. Senate only, the one statewide race between candidates. Official results. Terms are silent on reuse. |
+| Virginia | [`virginia.html`](https://iamnotastone.com/usavote/virginia.html) | By county and independent city | U.S. Senate, the one statewide race between candidates, and U.S. House added up by locality. The election office's footer says "All rights reserved" with no terms; the owner chose to build it. |
+| Alabama | [`alabama.html`](https://iamnotastone.com/usavote/alabama.html) | By county, from precincts | U.S. Senate, Governor and nine more statewide races, and U.S. House. No statewide totals in the files to check against. Terms are silent on reuse. |
+| New Hampshire | [`new-hampshire.html`](https://iamnotastone.com/usavote/new-hampshire.html) | By county, from towns and wards | U.S. Senate, Governor, and U.S. House added up by county. The Secretary of State's footer says "All rights reserved" with no terms; the owner chose to build it. |
+| Connecticut | [`connecticut.html`](https://iamnotastone.com/usavote/connecticut.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Governor and four more statewide races, and U.S. House; cross-endorsed candidates' lines added together. Terms are silent on reuse. |
+| Delaware | [`delaware.html`](https://iamnotastone.com/usavote/delaware.html) | By county | U.S. Senate, U.S. House and three statewide races, official. Only three counties. Statewide totals checked against the state's public-domain results file. |
 
 Each state's sources, terms, hashes and checks are in [`docs/records/`](docs/records/). North Carolina is on hold: its state terms say "without alteration", and the election board hasn't been asked. Oregon was built but kept local, because its terms aren't clear for this use. Maine was chosen next but had posted no November results yet.
 
 ## Oklahoma
 
-[`oklahoma.html`](https://johnesco.github.io/usavote/oklahoma.html) and [`oklahoma-voters.html`](https://johnesco.github.io/usavote/oklahoma-voters.html) show the Nov. 3, 2026 general election by county: bar view and dot view. They use the same code as Texas, with the data in [`data/ok/`](data/ok/). The results are **official**, checked against the state's results site on Nov. 19, 2026.
+[`oklahoma.html`](https://iamnotastone.com/usavote/oklahoma.html) and [`oklahoma-voters.html`](https://iamnotastone.com/usavote/oklahoma-voters.html) show the Nov. 3, 2026 general election by county: bar view and dot view. They use the same code as Texas, with the data in [`data/ok/`](data/ok/). The results are **official**, checked against the state's results site on Nov. 19, 2026.
 
 It has eight races: U.S. Senate, Governor, Lieutenant Governor, Attorney General, Superintendent of Public Instruction, Commissioner of Labor, Insurance Commissioner and Corporation Commissioner, plus the U.S. House, which can also be drawn district by district. Left out: State Treasurer, because no Democrat ran and the maps compare one Democrat with one Republican; judicial retention and state questions; and for now the legislature, earlier years and guided flights.
 
@@ -49,7 +49,7 @@ statewide races, from U.S. Senate and Governor to the state's high courts. The m
 whose height is the number of votes cast there. The point is to show why a map that is mostly red can still belong to
 a statewide Democratic win. Each race has its own link, e.g. `?race=governor`.
 
-**Live:** https://johnesco.github.io/usavote/ (the Texas results are [`texas.html`](https://johnesco.github.io/usavote/texas.html); older links with `?race=`, `?voters=` or to `history.html` still reach the right place)
+**Live:** https://iamnotastone.com/usavote/, the portfolio copy, updated now and then from this repo by the hub's `publish.mjs`. Every push to `main` goes live first at https://johnesco.github.io/usavote/, the working copy. Links, share previews and the images name iamnotastone.com either way. (The Texas results are [`texas.html`](https://iamnotastone.com/usavote/texas.html); older links with `?race=`, `?voters=` or to `history.html` still reach the right place)
 
 Two guided flights about the 2026 U.S. Senate race are labeled as such and offered only where they match the view: the **County Flythrough** in bar view, and the **Texas Population Density Tour** in dot view.
 
@@ -59,24 +59,24 @@ Two guided flights about the 2026 U.S. Senate race are labeled as such and offer
 
 | Race | Democrat | Republican | Statewide | Counties won (R / D) | Land in R-won counties |
 |---|---|---|---|---|---|
-| [U.S. Senate](https://johnesco.github.io/usavote/texas.html?race=u-s-senate) | James Talarico | Ken Paxton | D 55.1% – R 43.0% | 214 / 40 | 78% |
-| [Governor](https://johnesco.github.io/usavote/texas.html?race=governor) | Gina Hinojosa | Greg Abbott (inc.) | D 52.8% – R 45.7% | 217 / 37 | 79% |
-| [Lieutenant Governor](https://johnesco.github.io/usavote/texas.html?race=lieutenant-governor) | Vikki Goodwin | Dan Patrick (inc.) | D 51.7% – R 45.6% | 218 / 36 | 80% |
-| [Attorney General](https://johnesco.github.io/usavote/texas.html?race=attorney-general) | Nathan Johnson | Mayes Middleton | D 52.4% – R 45.9% | 218 / 36 | 80% |
-| [Comptroller of Public Accounts](https://johnesco.github.io/usavote/texas.html?race=comptroller) | Sarah Eckhardt | Don Huffines | D 51.3% – R 46.2% | 220 / 34 | 80% |
-| [Commissioner of the General Land Office](https://johnesco.github.io/usavote/texas.html?race=land-commissioner) | Benjamin Flores | Dawn Buckingham (inc.) | D 51.4% – R 47.0% | 219 / 35 | 79% |
-| [Commissioner of Agriculture](https://johnesco.github.io/usavote/texas.html?race=agriculture-commissioner) | Clayton Tucker | Nate Sheets | D 51.3% – R 46.6% | 219 / 35 | 79% |
-| [Railroad Commissioner](https://johnesco.github.io/usavote/texas.html?race=railroad-commissioner) | Jon Rosenthal | Bo French | D 52.5% – R 45.5% | 218 / 36 | 80% |
-| [Supreme Court, Chief Justice](https://johnesco.github.io/usavote/texas.html?race=supreme-court-chief-justice) | Maggie Ellis | Jimmy Blacklock (inc.) | D 52.4% – R 47.6% | 219 / 35 | 80% |
-| [Supreme Court, Place 2 (unexpired term)](https://johnesco.github.io/usavote/texas.html?race=supreme-court-place-2) | Chari Kelly | James P. Sullivan (inc.) | D 52.3% – R 47.7% | 220 / 34 | 80% |
-| [Supreme Court, Place 7](https://johnesco.github.io/usavote/texas.html?race=supreme-court-place-7) | Kristen Hawkins | Kyle Hawkins (inc.) | D 52.8% – R 47.2% | 219 / 35 | 80% |
-| [Supreme Court, Place 8](https://johnesco.github.io/usavote/texas.html?race=supreme-court-place-8) | Gisela D. Triana | Brett Busby (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
-| [Court of Criminal Appeals, Place 3](https://johnesco.github.io/usavote/texas.html?race=criminal-appeals-place-3) | Okey Anyiam | Thomas Smith | D 50.0% – R 47.6% | 220 / 34 | 80% |
-| [Court of Criminal Appeals, Place 4](https://johnesco.github.io/usavote/texas.html?race=criminal-appeals-place-4) | Audra Riley | Kevin Patrick Yeary (inc.) | D 51.7% – R 48.3% | 220 / 34 | 80% |
-| [Court of Criminal Appeals, Place 9](https://johnesco.github.io/usavote/texas.html?race=criminal-appeals-place-9) | Holly Taylor | John Messinger | D 52.3% – R 47.7% | 220 / 34 | 80% |
-| [15th Court of Appeals, Chief Justice](https://johnesco.github.io/usavote/texas.html?race=fifteenth-court-chief-justice) | Jerry Zimmerer | Scott Brister (inc.) | D 51.8% – R 48.2% | 220 / 34 | 80% |
-| [15th Court of Appeals, Place 2](https://johnesco.github.io/usavote/texas.html?race=fifteenth-court-place-2) | Tom Baker | Scott K. Field (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
-| [15th Court of Appeals, Place 3](https://johnesco.github.io/usavote/texas.html?race=fifteenth-court-place-3) | Marc M. Meyer | April Farris (inc.) | D 51.5% – R 48.5% | 220 / 34 | 80% |
+| [U.S. Senate](https://iamnotastone.com/usavote/texas.html?race=u-s-senate) | James Talarico | Ken Paxton | D 55.1% – R 43.0% | 214 / 40 | 78% |
+| [Governor](https://iamnotastone.com/usavote/texas.html?race=governor) | Gina Hinojosa | Greg Abbott (inc.) | D 52.8% – R 45.7% | 217 / 37 | 79% |
+| [Lieutenant Governor](https://iamnotastone.com/usavote/texas.html?race=lieutenant-governor) | Vikki Goodwin | Dan Patrick (inc.) | D 51.7% – R 45.6% | 218 / 36 | 80% |
+| [Attorney General](https://iamnotastone.com/usavote/texas.html?race=attorney-general) | Nathan Johnson | Mayes Middleton | D 52.4% – R 45.9% | 218 / 36 | 80% |
+| [Comptroller of Public Accounts](https://iamnotastone.com/usavote/texas.html?race=comptroller) | Sarah Eckhardt | Don Huffines | D 51.3% – R 46.2% | 220 / 34 | 80% |
+| [Commissioner of the General Land Office](https://iamnotastone.com/usavote/texas.html?race=land-commissioner) | Benjamin Flores | Dawn Buckingham (inc.) | D 51.4% – R 47.0% | 219 / 35 | 79% |
+| [Commissioner of Agriculture](https://iamnotastone.com/usavote/texas.html?race=agriculture-commissioner) | Clayton Tucker | Nate Sheets | D 51.3% – R 46.6% | 219 / 35 | 79% |
+| [Railroad Commissioner](https://iamnotastone.com/usavote/texas.html?race=railroad-commissioner) | Jon Rosenthal | Bo French | D 52.5% – R 45.5% | 218 / 36 | 80% |
+| [Supreme Court, Chief Justice](https://iamnotastone.com/usavote/texas.html?race=supreme-court-chief-justice) | Maggie Ellis | Jimmy Blacklock (inc.) | D 52.4% – R 47.6% | 219 / 35 | 80% |
+| [Supreme Court, Place 2 (unexpired term)](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-2) | Chari Kelly | James P. Sullivan (inc.) | D 52.3% – R 47.7% | 220 / 34 | 80% |
+| [Supreme Court, Place 7](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-7) | Kristen Hawkins | Kyle Hawkins (inc.) | D 52.8% – R 47.2% | 219 / 35 | 80% |
+| [Supreme Court, Place 8](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-8) | Gisela D. Triana | Brett Busby (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
+| [Court of Criminal Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-3) | Okey Anyiam | Thomas Smith | D 50.0% – R 47.6% | 220 / 34 | 80% |
+| [Court of Criminal Appeals, Place 4](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-4) | Audra Riley | Kevin Patrick Yeary (inc.) | D 51.7% – R 48.3% | 220 / 34 | 80% |
+| [Court of Criminal Appeals, Place 9](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-9) | Holly Taylor | John Messinger | D 52.3% – R 47.7% | 220 / 34 | 80% |
+| [15th Court of Appeals, Chief Justice](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-chief-justice) | Jerry Zimmerer | Scott Brister (inc.) | D 51.8% – R 48.2% | 220 / 34 | 80% |
+| [15th Court of Appeals, Place 2](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-2) | Tom Baker | Scott K. Field (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
+| [15th Court of Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-3) | Marc M. Meyer | April Farris (inc.) | D 51.5% – R 48.5% | 220 / 34 | 80% |
 
 In every race the Democrat won statewide while the Republican won most counties and most of the land.
 
@@ -132,7 +132,7 @@ The results page is **bar view**: columns and colors, flat or in 3D. A **By coun
 
 ## County Flythrough (story page, a guided flight)
 
-[`story.html`](https://johnesco.github.io/usavote/story.html) is a guided tour of the 2026 U.S. Senate race that plays on its own, with pause and skip controls (`?scene=N` opens on a scene). Each
+[`story.html`](https://iamnotastone.com/usavote/story.html) is a guided tour of the 2026 U.S. Senate race that plays on its own, with pause and skip controls (`?scene=N` opens on a scene). Each
 scene's card stays up long enough to read, and each scene flies the camera to a group of counties (the reddest Panhandle
 counties, Harris and the smallest counties, the five biggest counties, the flipped Dallas–Fort Worth suburbs, the Rio Grande
 Valley), raises or flattens the columns, and lights up the counties it talks about. Raised columns are stacked by vote, as on
@@ -144,7 +144,7 @@ county drawing code it uses is in [`map3d.js`](map3d.js).
 
 ## Dot view
 
-The **Dot view** button in bar view opens [`voters.html`](https://johnesco.github.io/usavote/voters.html): a flat map with
+The **Dot view** button in bar view opens [`voters.html`](https://iamnotastone.com/usavote/voters.html): a flat map with
 one dot for each voter in the race you were looking at, any race and year, for you to move around. A bar across its top picks the year and race, goes to any city, county or precinct, and offers the Texas Population Density Tour.
 A link with `?race=` opens that race, and older links with `?voters=1` come here too.
 To stay fast, the page draws only what's on screen, stops drawing when nothing moves, and, zoomed far out, leaves out dots stacked on the same pixel. From about a large metro inward, every voter's dot is drawn. `docs/PIPELINE.md` has the details.

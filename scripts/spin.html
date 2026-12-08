@@ -65,7 +65,7 @@ $('key').innerHTML = `<span><i style="background:${REP_C[3]}"></i>${R.last} (R) 
   <i style="background:${OTHER_C};margin-left:4px"></i>others, and the winner's on top</span>`;
 $('end').innerHTML = `${landW.last} won ${landCount.length} of ${counties.length} counties (${pct(sum(landCount, c => c.landSqMi), LAND, 0)} of the land).<br>
   ${W.last} won the state ${pct(W.votes, TOT)} to ${pct(L.votes, TOT)}.`;
-$('foot').textContent = `Data: Texas Secretary of State, unofficial returns as of ${res.meta.resultsUpdated}; U.S. Census Bureau.   johnesco.github.io/usavote`;
+$('foot').textContent = `Data: Texas Secretary of State, unofficial returns as of ${res.meta.resultsUpdated}; U.S. Census Bureau.   iamnotastone.com/usavote`;
 
 const page = $('page'), w = 800, h = 600;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
