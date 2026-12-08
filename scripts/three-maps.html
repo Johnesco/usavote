@@ -67,7 +67,7 @@ const caps = [
 ];
 caps.forEach(([t, d], i) => document.getElementById('c' + (i + 1)).insertAdjacentHTML('beforeend', cap(i + 1, t, d)));
 document.getElementById('foot').textContent = `Texas Secretary of State, election night returns (unofficial), as of ${res.meta.resultsUpdated}. ` +
-  `Dot placement is an estimate from 2024 precinct results and 2020 census blocks, not a record of anyone's vote.   johnesco.github.io/usavote/why.html`;
+  `Dot placement is an estimate from 2024 precinct results and 2020 census blocks, not a record of anyone's vote.   iamnotastone.com/usavote/why.html`;
 
 for (const [id, name] of [['c1', 'map-counties'], ['c3', 'map-dots']]) {
   const img = new Image(); img.src = `../texas-series/${name}.png`;
