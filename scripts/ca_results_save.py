@@ -8,6 +8,7 @@ Run:  python scripts/ca_results_save.py
 """
 import hashlib
 import json
+import re
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -37,7 +38,8 @@ for race in RACES:
     for c in counties:
         get(f"{race}/county/{c}", RAW / race / f"{c}.json")
 
-files = sorted(p for p in RAW.rglob("*.json") if p.name != "SAVED.json")
+# older saves, kept in dated folders (results/2026-11-09/), aren't part of this one
+files = sorted(p for p in RAW.rglob("*.json") if p.name != "SAVED.json" and not re.fullmatch(r"\d{4}-\d\d-\d\d", p.relative_to(RAW).parts[0]))
 record = dict(savedAt=datetime.now(timezone.utc).isoformat(), api=API,
               sha256={p.relative_to(RAW).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
 (RAW / "SAVED.json").write_text(json.dumps(record, indent=1), encoding="utf-8")

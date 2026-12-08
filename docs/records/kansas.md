@@ -1,5 +1,9 @@
 # Kansas: the record
 
+## Rebuilt 2026-12-08
+
+**Checked 2026-12-08, not rebuilt.** The Secretary of State posted "2026 General Election Official Vote Totals" (`data/raw/ks/sos/2026-General-Election-Official-Vote-Totals.pdf`, 81 KB, SHA-256 `6cffb7f75c94fa09`, Last-Modified Dec. 1, 2026), with statewide totals only, no county figures. Its totals are higher than the county figures here, since they include provisional ballots, and every race shown here has the same winner (Governor: Holscher 562,367, Masterson 551,225). The pages say so, and the county figures stay unofficial until the Secretary of State posts official ones.
+
 Built 2026-11-08, for the 2026 general election only, **with a By precinct view**: bar view by county and by precinct, and dot view. Pages: `kansas.html`, `kansas-voters.html`. Shape of this record: `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial** and will change. The Secretary of State's site leaves out provisional ballots and votes for write-in candidates. Counties count provisionals in their canvass by Nov. 16, 2026, and the State Board of Canvassers certifies by Dec. 1, 2026. Save the pages again after each, rebuild, and compare. The Governor and Secretary of State margins are under 1% (0.70% and 0.81%), so the pages say who **led**, not who won.

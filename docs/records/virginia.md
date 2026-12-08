@@ -1,5 +1,12 @@
 # Virginia: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** The media export was saved again (SHA-256 `2f8ab7a260c7acb8`, created Dec. 7, 2026, 1:16 PM EST); the site marks it official. The earlier copy is in `data/raw/va/results/2026-11-19/`.
+- U.S. Senate: Warner 2,251,628 to 2,251,718, Mizusawa 1,393,710 to 1,393,864; only Accomack and Lee changed.
+- `results-2026.json` `b59e5607671eb14b`, `blocks.json.gz` `a9dd7204e86b7e55`.
+- `state.js` sets `official: true`. This section supersedes the status and hashes below.
+
 Built 2026-11-19, for the 2026 general election only, and **county-only**: bar view by county and independent city, and dot view, with no By precinct or By district view. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Independent cities are counties here.** Virginia's 133 localities are 95 counties and 38 independent cities, which belong to no county; the Census Bureau and us-atlas count all 133 as county equivalents, and so does the site. Their names say which they are ("Fairfax County", "Fairfax City"), so `state.js` sets `countyWord: ''` and the pages use the names as they are. Menus and headlines still say "counties"; the page says the cities are shown on their own.

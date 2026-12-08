@@ -1,5 +1,12 @@
 # Rhode Island: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** The media export was saved again; the site marks it "OFFICIAL RESULTS", last updated Nov. 25, 2026, 10:49 AM ET, and no precinct is partly reported any more (the build's `PARTIAL_EXPECTED` is now 0). The earlier copy is in `data/raw/ri/results/2026-11-09/`.
+- U.S. Senate: Reed 239,817 to 239,954, McKay 105,418 to 105,446; all five counties changed, none changed hands. Federal-only ballots: 778 U.S. Senate votes, in no town.
+- `results-2026.json` `b16d003f16e34c7d`, `blocks.json.gz` `21e52419ae4797c7`, districts unchanged `1395670a5da6345d`.
+- `state.js` sets `official: true`; the "led" wording is gone. This section supersedes the status and hashes below.
+
 Built 2026-11-09, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial and partial.** All 39 cities and towns show as reported, but the site marks 90 of 456 precincts "Partially Reported", which likely means ballots such as provisionals are still to be added. So the pages say "led". The build stops if that count changes. The Board of Elections certifies the results; its date wasn't looked up. Save the export again after certification, rebuild, and compare.

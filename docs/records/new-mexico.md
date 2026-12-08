@@ -1,5 +1,12 @@
 # New Mexico: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** `nm_results_save.py` saved 31 files (3,037,301 bytes) at 2026-12-08T23:34:33Z; the earlier ones are in `results/2026-11-08/`. The results page reads "Official Results", last updated Nov. 24, 2026, 2:58 PM MT, 2,204 of 2,204 precincts, 731,602 ballots; the build checks the heading. Key hashes: `statewide.csv` `639da1547b09d6e4`, `federal.csv` `eb8ebff5820587e3`, `media.html` `7da2dc8911e607c7`, `turnout.html` `b74600e010a2e60a`.
+- U.S. Senate: Lujan 458,756 to 459,052, Marker 266,434 to 266,524; Governor: Haaland 416,176 to 416,455, Hull 309,436 to 309,547; 13 to 14 counties changed per race, none changed hands.
+- `results-2026.json` `56e1d8b424bbd608`, `blocks.json.gz` `dae801d175857125`, districts `50489907fd55a807`.
+- `state.js` sets `official: true`. This section supersedes the status and hashes below.
+
 Built 2026-11-08, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial.** The results site's Election Terminology page says statewide and multi-county results "are declared on the third Tuesday after the election by the state canvassing board", which is Nov. 24, 2026 (computed from that wording), and that this may be delayed by an automatic recount. Save the files again after that, rebuild, and compare.

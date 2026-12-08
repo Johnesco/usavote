@@ -1,5 +1,10 @@
 # South Dakota: the record
 
+## Rebuilt 2026-12-08
+
+**Rebuilt 2026-12-08, still unofficial.** `sd_results_save.py` saved the files at 2026-12-08T23:37:19Z; the earlier ones are in `results/2026-11-09/`. The site still says "Unofficial Results", and its "last updated" line is now empty on every page, so the build uses the save time (Dec. 8, 2026, 5:37 PM CT) and the sources say so. One more Republican vote in Moody County in each race (one more Democratic vote for Public Utilities Commissioner); no county changed hands.
+- `results-2026.json` `bb726c86b6dd07e9`, `blocks.json.gz` `81795cbd2f7cd40e`.
+
 Built 2026-11-09, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial.** The results site says the results are unofficial until "the 66 County Canvass Boards and the State Canvass Board canvass and certify" them. **The canvass dates weren't confirmed.** The survey's Nov. 10 is possible but unverified. A search turned up a legislative bill draft with a county canvass on the first Tuesday after the election and a state canvass tied to seven days after it, or the second Tuesday (Nov. 17), but whether that's the law wasn't checked. So the pages give no date. Look for the certified results from about Nov. 17, save the files again, rebuild, and compare.

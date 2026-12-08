@@ -14,8 +14,8 @@ Stops unless: all 159 counties match the Census names and have every mapped race
 id; every precinct reports; in each county, vote types add up to each candidate's total; each candidate's counties add up to the
 statewide figure, and the statewide vote types to the same figure; precinct rows add up to the county; and no mapped race lacks a
 majority, which would mean a runoff. Two named exceptions, both the same in every mapped race, stop the build if they change:
-  Miller and Glascock counties: all vote types are null, though each candidate's total is there. The statewide vote types include
-    those votes, which the script checks.
+  Miller, Glascock, Ben Hill and Lumpkin counties: all vote types are null, though each candidate's total is there (Ben Hill and
+    Lumpkin since the certified file of Nov. 20, 2026). The statewide vote types include those votes, which the script checks.
   Fulton County: the Democrat's precinct rows come to 3 fewer than the county's total. Only the county's total is used.
 
 A county's own party field isn't read, since some are blank or spelled differently (Evans, Stewart); parties come from the statewide
@@ -39,7 +39,7 @@ OUT = ROOT / "data" / "ga" / "results-2026.json"
 SITE_URL = "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection"
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES = 159
-NO_VOTE_TYPES = {"Miller", "Glascock"}
+NO_VOTE_TYPES = {"Miller", "Glascock", "Ben Hill", "Lumpkin"}  # Ben Hill and Lumpkin joined in the certified file of Nov. 20
 FULTON_DEM_GAP = 3
 DONE = ("Election Night Complete", "Fully Reported")  # the file's words for a vote type a county has finished
 
@@ -168,7 +168,8 @@ assert not any(row[2] for r in races for row in r["counties"]), "another candida
 provisional = open_by_type.get("Provisional", {}).get("Not Reported", [])
 absentee = open_by_type.get("Absentee by Mail", {}).get("Partially Reported", [])
 assert sum(map(len, (w for t in open_by_type.values() for w in t.values()))) == len(provisional) + len(absentee), open_by_type
-names = lambda xs: ", ".join(xs[:-1]) + " and " + xs[-1] if len(xs) > 1 else xs[0]
+assert not open_by_type, "the official file should have every vote type reported: the page's wording assumes it"
+names = lambda xs: ", ".join(xs[:-1]) + " and " + xs[-1] if len(xs) > 1 else (xs[0] if xs else "")
 # ---------- U.S. House: every district, added up by county, with each district's own result (scripts/chamber.py) ----------
 house_votes, house_expect, house_incumbents = {}, {}, set()
 for cid, item in state.items():
@@ -195,7 +196,7 @@ link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}
 out = dict(
     meta=dict(
         election=export["electionName"],
-        resultsSource="Georgia Secretary of State, Election Results, Media Export (unofficial results; certification pending)",
+        resultsSource="Georgia Secretary of State, Election Results, Media Export (official results)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, precincts=precincts, precinctsReporting=reporting,
@@ -204,7 +205,7 @@ out = dict(
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Georgia Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's Media Export, made {UPDATED}, retrieved {RETRIEVED}. In that file, {names(provisional)} counties' provisional ballots aren't reported yet, and {names(absentee)} County's absentee ballots are partly reported. The file lists no write-in votes in these races.",
+            f"Georgia Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: results by county from the site's Media Export, made {UPDATED}, retrieved {RETRIEVED}. The site marks these as official results, with every vote type reported in all {COUNTIES} counties. The file lists no write-in votes in these races.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau. The land grid here is derived from those files and isn't a Census Bureau product.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html', 'Cartographic Boundary Files')}, 2017 counties, via {link('https://github.com/topojson/us-atlas', 'us-atlas')} v3.0.1 (counties-10m.json).",

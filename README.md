@@ -7,20 +7,20 @@ Other states show as not available yet; [`state.js`](state.js) holds what the pa
 
 ## States added after Texas and Oklahoma
 
-These show the Nov. 3, 2026 general election, on the same code as Texas, with each state's data in `data/<code>/`. All are **unofficial** until the state certifies them, and each needs a rebuild after that; South Carolina and Oklahoma now have official results.
+These show the Nov. 3, 2026 general election, on the same code as Texas, with each state's data in `data/<code>/`. As of 2026-12-08, most have official results; Kansas, Idaho, South Dakota, California, West Virginia, Alabama and New Hampshire are still unofficial, and each needs a rebuild once its state marks results official.
 
 | State | Pages | View | What to know |
 |---|---|---|---|
 | Kansas | [`kansas.html`](https://iamnotastone.com/usavote/kansas.html), [`kansas-voters.html`](https://iamnotastone.com/usavote/kansas-voters.html) | By county and by precinct | Precinct columns are estimates from the 2024 presidential vote on 2024 lines ([IKE Lab](https://ike-lab.com/electionresults.html), CC-BY). Provisional ballots aren't counted yet, so pages say "led". |
 | South Carolina | [`south-carolina.html`](https://iamnotastone.com/usavote/south-carolina.html), [`south-carolina-voters.html`](https://iamnotastone.com/usavote/south-carolina-voters.html) | By county and by precinct | 2026 U.S. Senate votes placed on Census 2020 voting districts. About 3.6% of votes are shared out by rule, and those precincts are marked. |
-| Ohio | [`ohio.html`](https://iamnotastone.com/usavote/ohio.html), [`ohio-voters.html`](https://iamnotastone.com/usavote/ohio-voters.html) | By county | Partial: 102,148 ballots outstanding when the state's file was written, so pages say "led". |
+| Ohio | [`ohio.html`](https://iamnotastone.com/usavote/ohio.html), [`ohio-voters.html`](https://iamnotastone.com/usavote/ohio-voters.html) | By county | Official results, from the Secretary of State's official canvass. |
 | Iowa | [`iowa.html`](https://iamnotastone.com/usavote/iowa.html), [`iowa-voters.html`](https://iamnotastone.com/usavote/iowa-voters.html) | By county | All counties reporting. |
 | New Mexico | [`new-mexico.html`](https://iamnotastone.com/usavote/new-mexico.html), [`new-mexico-voters.html`](https://iamnotastone.com/usavote/new-mexico-voters.html) | By county | All counties reporting. |
 | Idaho | [`idaho.html`](https://iamnotastone.com/usavote/idaho.html), [`idaho-voters.html`](https://iamnotastone.com/usavote/idaho-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. |
-| Georgia | [`georgia.html`](https://iamnotastone.com/usavote/georgia.html), [`georgia-voters.html`](https://iamnotastone.com/usavote/georgia-voters.html) | By county | Partial, so pages say "led". 2026 votes matched Census districts too poorly for a precinct view. |
+| Georgia | [`georgia.html`](https://iamnotastone.com/usavote/georgia.html), [`georgia-voters.html`](https://iamnotastone.com/usavote/georgia-voters.html) | By county | Official results, from the certified file. 2026 votes matched Census districts too poorly for a precinct view. |
 | South Dakota | [`south-dakota.html`](https://iamnotastone.com/usavote/south-dakota.html), [`south-dakota-voters.html`](https://iamnotastone.com/usavote/south-dakota-voters.html) | By county | Opens on Governor, because no Democrat ran for U.S. Senate. State terms allow "personal or informational use". |
-| California | [`california.html`](https://iamnotastone.com/usavote/california.html), [`california-voters.html`](https://iamnotastone.com/usavote/california-voters.html) | By county | Partial: about 3 million ballots were still to count, so pages say "led". Opens on Governor; no U.S. Senate race this year. State terms call site information public domain "unless otherwise indicated". |
-| Rhode Island | [`rhode-island.html`](https://iamnotastone.com/usavote/rhode-island.html), [`rhode-island-voters.html`](https://iamnotastone.com/usavote/rhode-island-voters.html) | By county, from towns | Partial, so pages say "led". Governor is left out: an independent finished second. State terms say compiled information "may be distributed or copied". |
+| California | [`california.html`](https://iamnotastone.com/usavote/california.html), [`california-voters.html`](https://iamnotastone.com/usavote/california-voters.html) | By county | Every county's count is in; unofficial until the state certifies on Dec. 11. Opens on Governor; no U.S. Senate race this year. State terms call site information public domain "unless otherwise indicated". |
+| Rhode Island | [`rhode-island.html`](https://iamnotastone.com/usavote/rhode-island.html), [`rhode-island-voters.html`](https://iamnotastone.com/usavote/rhode-island-voters.html) | By county, from towns | Official results. Governor is left out: an independent finished second. State terms say compiled information "may be distributed or copied". |
 | Vermont | [`vermont.html`](https://iamnotastone.com/usavote/vermont.html), [`vermont-voters.html`](https://iamnotastone.com/usavote/vermont-voters.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Terms are silent on reuse. |
 | West Virginia | [`west-virginia.html`](https://iamnotastone.com/usavote/west-virginia.html), [`west-virginia-voters.html`](https://iamnotastone.com/usavote/west-virginia-voters.html) | By county | U.S. Senate only, the one statewide race between candidates. Terms are silent on reuse. |
 | Louisiana | [`louisiana.html`](https://iamnotastone.com/usavote/louisiana.html) | By parish (the page calls them counties) | U.S. Senate only, the one statewide race between candidates. Official results. Terms are silent on reuse. |
@@ -29,6 +29,7 @@ These show the Nov. 3, 2026 general election, on the same code as Texas, with ea
 | New Hampshire | [`new-hampshire.html`](https://iamnotastone.com/usavote/new-hampshire.html) | By county, from towns and wards | U.S. Senate, Governor, and U.S. House added up by county. The Secretary of State's footer says "All rights reserved" with no terms; the owner chose to build it. |
 | Connecticut | [`connecticut.html`](https://iamnotastone.com/usavote/connecticut.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Governor and four more statewide races, and U.S. House; cross-endorsed candidates' lines added together. Terms are silent on reuse. |
 | Delaware | [`delaware.html`](https://iamnotastone.com/usavote/delaware.html) | By county | U.S. Senate, U.S. House and three statewide races, official. Only three counties. Statewide totals checked against the state's public-domain results file. |
+| New Jersey | [`new-jersey.html`](https://iamnotastone.com/usavote/new-jersey.html) | By county | U.S. Senate and U.S. House, official, from the Division of Elections' lists. State terms say anyone may copy and distribute state information. |
 
 Each state's sources, terms, hashes and checks are in [`docs/records/`](docs/records/). North Carolina is on hold: its state terms say "without alteration", and the election board hasn't been asked. Oregon was built but kept local, because its terms aren't clear for this use. Maine was chosen next but had posted no November results yet.
 
@@ -101,7 +102,7 @@ and the seat count is of the seats that were up.
 | 2024 | 13–25 | 62–88 | 7–8 of 15 |
 | 2026 | 14–24 | 83–67 | 5–11 of 16 |
 
-- **2026:** from the same election-night file as the statewide races; every candidate's total matches the Secretary of State's page.
+- **2026:** from the same county file as the statewide races; every candidate's total matches the results site's own district totals.
 - **2008–2024:** [`data/raw/sos-house-2008-2018.json`](data/raw/sos-house-2008-2018.json),
   [`data/raw/sos-house-2020-2024.json`](data/raw/sos-house-2020-2024.json),
   [`data/raw/sos-senate-2008-2018.json`](data/raw/sos-senate-2008-2018.json) and
@@ -233,9 +234,9 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-s
 [`docs/PIPELINE.md`](docs/PIPELINE.md) is the full record, from raw files to the screen: every source, hash and build step, plus a
 template for doing the same in another state.
 
-- **Results:** Texas Secretary of State, Election Night Returns, 2026 November General Election (election id 53815),
-  county-level results for every statewide race, as of 11/04/2026 04:59 PM Central, retrieved 2026-11-04. All precincts are
-  reporting in all 254 counties. These results are **unofficial** until the state canvass.
+- **Results:** Texas Secretary of State, Election Results, 2026 November General Election (election id 53815),
+  county-level results for every statewide race, last updated 12/08/2026, retrieved 2026-12-08. All precincts are
+  reporting in all 254 counties. The site marks these results **official**.
   - Results site: https://goelect.txelections.civixapps.com/ivis-enr-ui/races
   - Data feed: https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/countyInfo/53815
   - Statewide page used as a cross-check: https://electionresults.sos.state.tx.us/results.html
@@ -261,7 +262,7 @@ error unless all of these hold, for every race:
 - the race is reported in each of the 254 counties, with all precincts reporting
 - each county's candidate votes add up to its race total
 - every county matches a Census FIPS code
-- every candidate's county votes add up exactly to that candidate's total on the Secretary of State's statewide page
+- every candidate's county votes add up exactly to that candidate's total in the results site's own statewide totals
 
 Candidate names are listed in capitals by the Secretary of State; the script converts them to normal capitalization
 for display (e.g. McCormick, and DiBianca as spelled by [Ballotpedia](https://ballotpedia.org/Arthur_DiBianca)).

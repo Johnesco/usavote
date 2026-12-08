@@ -1,5 +1,11 @@
 # West Virginia: the record
 
+## Rebuilt 2026-12-08
+
+**Rebuilt 2026-12-08, still unofficial.** Version 387101 of the results site (`json/ALL.json` Last-Modified Nov. 16, 2026, 23:08:43 GMT; page "Unofficial Results", last updated Nov. 17, 2026, 9:30:41 AM; 465,425 ballots; 1,642 of 1,642 precincts), read in Chrome into `data/raw/wv/results/senate-extract.json` (SHA-256 `5ed8677c10b00b65`); the earlier copy is in `2026-11-09/`.
+- Capito 266,746 to 266,772, Anderson 173,647 to 173,656; only Hampshire and Nicholas changed.
+- `results-2026.json` `73eaaeb7441459ed`, `blocks.json.gz` `0d73882815ad42d0`.
+
 Built 2026-11-09, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **One race.** U.S. Senate is the only contest between candidates on the ballot statewide. U.S. House has two districts; the rest are legislative, county or amendments.

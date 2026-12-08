@@ -7,17 +7,17 @@ site counts it. Which county each town is in comes from the results site's own t
 
 Sources, under data/raw/vt/results/ (not committed), the Election Night Results site's files, saved with plain curl:
   election.json                 the election's settings, its towns and each town's county
-  s-20261109180316.json         statewide offices, by town and district
-  feed-20261109180316.json      federal offices (U.S. House), by town and district
-  turnout-20261109180316.json   turnout by town
-  feed.headers.txt, saved-at.txt
+  s-20261117185828.json         statewide offices, by town and district
+  feed-20261117185828.json      federal offices (U.S. House), by town and district (the site's -f- file)
+  turnout-20261117185828.json   turnout by town
+  *.headers.txt, saved-at.txt
 Land area and county codes: the 2020 Census redistricting file's county records (data/raw/vt/census/vt2020.pl.zip).
 
 Each office's rows include one "STATE WIDE" row; the town rows must add up to it, candidate by candidate. Write-ins, listed by the
 site with the candidates, count as "other". Governor's Democrat ran as the nominee of the Democrats and the Progressives (DEM/PROG on
 the site) and counts as the Democrat. U.S. Senate isn't on the ballot here in 2026.
 
-Stops unless: the site still calls the results unofficial and all 247 towns have reported; every town is in the site's town list
+Stops unless: the site marks the results official and all 247 towns have reported; every town is in the site's town list
 and its county matches a Census county; every district row is fully reported; town rows add up to the STATE WIDE row; and each mapped
 office has exactly one Democrat and one Republican.
 
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "vt"
 OUT = ROOT / "data" / "vt" / "results-2026.json"
 SITE_URL = "https://electionresults.vermont.gov/"
-STAMP = "20261109180316"
+STAMP = "20261117185828"
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES, TOWNS = 14, 247
 ET = timezone(timedelta(hours=-5))
@@ -81,7 +81,7 @@ index = {c["name"].upper(): i for i, c in enumerate(counties)}
 # ---------- the election, its towns and their counties ----------
 election = load("election.json")
 details = election["electionDetails"]
-assert details["electionName"] == "2026 GENERAL ELECTION" and details["isOfficial"] is False, details
+assert details["electionName"] == "2026 GENERAL ELECTION" and details["isOfficial"] is True, details
 assert election["townReportingPercent"] == 100, "not every town has reported"
 assert election["stateWide"]["path"].endswith(f"-s-{STAMP}.json") and election["federal"]["path"].endswith(f"-f-{STAMP}.json"), "a newer file: save again"
 town_county = {}
@@ -151,14 +151,14 @@ gov_d = next(c for c in races[0]["candidates"] if c["party"] == "DEM")
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Vermont Secretary of State, Election Night Results (unofficial), towns added up by county",
+        resultsSource="Vermont Secretary of State, Election Night Results (official results), towns added up by county",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, towns=TOWNS, townsReporting=TOWNS, ballotsCast=BALLOTS, registered=REGISTERED),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Vermont Secretary of State, {link(SITE_URL, 'Election Night Results')}, Nov. 3, 2026 general election: unofficial results by town from the site's data files, as of {UPDATED}, retrieved {RETRIEVED}, with all {TOWNS} towns reporting, added up by county here. Write-ins count as other votes; blank votes and overvotes aren't counted.",
+            f"Vermont Secretary of State, {link(SITE_URL, 'Election Night Results')}, Nov. 3, 2026 general election: results by town from the site's data files, as of {UPDATED}, retrieved {RETRIEVED}, with all {TOWNS} towns reporting, added up by county here. The site marks these as official results. Write-ins count as other votes; blank votes and overvotes aren't counted.",
             f"Governor: {gov_d['name']} was the nominee of both the Democratic and Progressive parties (\"DEM/PROG\" on the results) and is shown as the Democrat.",
             "Left out: U.S. Senate, which isn't on Vermont's ballot in 2026. Ballot questions, and races not on the ballot statewide, aren't here either. Vermont's constitutional amendments are reported on a separate page.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
@@ -172,7 +172,7 @@ out = dict(
 )
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-print(f"OK: {len(races)} races on {COUNTIES} counties from {TOWNS} towns, all reporting; unofficial; {BALLOTS:,} ballots; {REGISTERED:,} registered; as of {UPDATED}, retrieved {RETRIEVED}.")
+print(f"OK: {len(races)} races on {COUNTIES} counties from {TOWNS} towns, all reporting; official; {BALLOTS:,} ballots; {REGISTERED:,} registered; as of {UPDATED}, retrieved {RETRIEVED}.")
 for r in races:
     d = next(c for c in r["candidates"] if c["party"] == "DEM"); p = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:20} {d['name']} {d['votes']:,} vs {p['name']} {p['votes']:,}; total {sum(row[3] for row in r['counties']):,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties; others {[(c['name'], c['party']) for c in r['candidates'] if c['party'] not in ('DEM', 'REP')][:4]}")

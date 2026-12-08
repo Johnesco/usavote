@@ -1,5 +1,12 @@
 # Idaho: the record
 
+## Rebuilt 2026-12-08
+
+**Rebuilt 2026-12-08, still unofficial.** The site's counts were last updated Dec. 3, 2026, 8:20 PM MT, and on Dec. 8 it still called them unofficial. The media export was saved again (SHA-256 `52a21d9b003f72b5`), with the election, data, localities, voter-registration and jurisdiction JSON files and the three reports; the earlier copies are in `data/raw/id/results/2026-11-08/`.
+- Governor: Little 407,253 to 408,547; 6 to 7 counties changed per race, none changed hands.
+- Two precincts are blank in the report sheets (Bingham "MORGAN'S PASTURE 28", Blaine "016 YALE"), listed in `SHEET_BLANK_PRECINCTS`. Shoshone's ballot gap closed, leaving one county with a 31-vote gap. The PDF stamp may be up to two minutes after the export's publish time.
+- `results-2026.json` `4de39ddbb0692972`, `blocks.json.gz` `df41ff8018021572`, districts unchanged `594250407fc951dc`.
+
 Built 2026-11-08, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial.** The state's [election calendar](https://voteidaho.gov/event/state-canvass-2/) lists Nov. 24 as the "Deadline for the state board of canvassers to meet and conduct the canvass" (Idaho Code 34-1211). A search summary of Idaho Capital Sun coverage gives the same date, but that article refused a plain request (403), so it wasn't read in full. County boards canvass within nine days of the election (Idaho Code 34-1205, read 2026-11-08), so by Nov. 12. Save the files again after the state canvass, rebuild, and compare.

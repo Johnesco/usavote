@@ -1,5 +1,12 @@
 # Georgia: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** The Media Export was saved again (Last-Modified Nov. 20, 2026, 47,465,091 bytes, SHA-256 `9633182c26773d19`); the election-night copy is in `data/raw/ga/results/2026-11-08/`. It is the certified file: every vote type is reported in all 159 counties. Ben Hill and Lumpkin now report no vote-type split, like Miller and Glascock, so `NO_VOTE_TYPES` has four counties. The build now stops if any county has a vote type still open.
+- Ossoff 2,466,695 to 2,469,059, Collins 1,712,587 to 1,713,673; 75 counties changed, no county changed hands.
+- `results-2026.json` `036242027160b68a`, `blocks.json.gz` `48571c38506c3462`, districts unchanged `1389748df8c9eabb`.
+- `state.js` sets `official: true`. This section supersedes the reporting status and hashes below.
+
 Built 2026-11-08, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial and partial.** The results page says "UNOFFICIAL RESULTS". Per the survey for this work, counties certify on Nov. 9, 2026 and the state deadline is Nov. 20; those two dates weren't read at a state source here. Save the export again after certification, rebuild, and compare.

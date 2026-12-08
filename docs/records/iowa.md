@@ -1,5 +1,13 @@
 # Iowa: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** Saved the same way as before, with `scripts/ia_results_save.js` in a normal Chrome tab: version 387428, bundle saved 2026-12-08T23:50:20Z; the earlier files are in `data/raw/ia/results/2026-11-08/`. The page header now reads "Official Results" (the build checks it), last updated Nov. 24, 2026, 10:42 AM CST, with all 99 counties marked certified and 1,382,511 ballots.
+- File hashes: `summary.zip` `bc019d69384c582f`, `detailtxt.zip` `e9f8b95b6e5504ce`, `electionsettings.json` `04cef8468f0e1922`, `status.json` `f1be77dd5f77fce2`, `sum.json` `d80e0cd543246789`, `ALL.json` `80e14d59bb2f758c`, `details.json` `78a4513e292409bd`, `summary.json` `118fc6521025dda6`, `nav.json` unchanged `a4a1cea482c2b6d6`.
+- U.S. Senate: D 686,486 to 688,613, R 630,615 to 631,276; 89 counties changed; no statewide leader changed; Wapello changed hands for Governor and Muscatine for Secretary of Agriculture.
+- `results-2026.json` `17253891f587ec80`, `blocks.json.gz` `e0b55069976fefb2`, districts unchanged `f2984903e285ff64`.
+- `state.js` sets `official: true`. This section supersedes the status and hashes below.
+
 Built 2026-11-08, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial.** Iowa Code 50.24 has county supervisors canvass on the first Tuesday after the election (Nov. 10, 2026), and 50.38 has the state canvass no later than 27 days after it (Nov. 30, 2026). Both sections were read on 2026-11-08. The county canvass can add late absentee ballots and write-ins, so save the files again after the state canvass, rebuild, and compare.
