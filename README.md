@@ -30,6 +30,7 @@ These show the Nov. 3, 2026 general election, on the same code as Texas, with ea
 | Connecticut | [`connecticut.html`](https://iamnotastone.com/usavote/connecticut.html) | By county, from towns | Opens on Governor; no U.S. Senate race this year. Governor and four more statewide races, and U.S. House; cross-endorsed candidates' lines added together. Terms are silent on reuse. |
 | Delaware | [`delaware.html`](https://iamnotastone.com/usavote/delaware.html) | By county | U.S. Senate, U.S. House and three statewide races, official. Only three counties. Statewide totals checked against the state's public-domain results file. |
 | New Jersey | [`new-jersey.html`](https://iamnotastone.com/usavote/new-jersey.html) | By county | U.S. Senate and U.S. House, official, from the Division of Elections' lists. State terms say anyone may copy and distribute state information. |
+| Wyoming | [`wyoming.html`](https://iamnotastone.com/usavote/wyoming.html) | By county, from precincts | U.S. Senate, U.S. House, Governor, Secretary of State and Superintendent, official. From the MIT Election Data and Science Lab's public-domain (CC0) copy of the state's precinct results, because Wyoming's own terms limit reuse. |
 
 Each state's sources, terms, hashes and checks are in [`docs/records/`](docs/records/). North Carolina is on hold: its state terms say "without alteration", and the election board hasn't been asked. Oregon was built but kept local, because its terms aren't clear for this use. Maine was chosen next but had posted no November results yet.
 
