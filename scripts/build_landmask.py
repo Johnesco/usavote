@@ -74,6 +74,7 @@ NAME, FIPS, FOLDER, OUT, P1, P2, ROT = {
     "ct": ("Connecticut", "09", "ct/census", "data/ct/landmask.bin.gz", 41.2, 41.9, 72.7),
     "de": ("Delaware", "10", "de/census", "data/de/landmask.bin.gz", 38.7, 39.6, 75.4),
     "nj": ("New Jersey", "34", "nj/census", "data/nj/landmask.bin.gz", 39.4, 40.9, 74.6),
+    "wy": ("Wyoming", "56", "wy/census", "data/wy/landmask.bin.gz", 41.7, 44.3, 107.55),
 }[ST]
 ZIP = ROOT / "data" / "raw" / FOLDER / f"tl_2020_{FIPS}_tabblock20.zip"
 URL = f"https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_{FIPS}_tabblock20.zip"
@@ -134,14 +135,27 @@ with z.open(dbf_name) as d, z.open(shp_name) as s:
     while rest[off] != 0x0D:
         name, ln = rest[off:off + 11].split(b"\0")[0].decode(), rest[off + 16]
         fields[name] = (pos, ln); pos += ln; off += 32
-    fp, fh = fields["POP20"], fields["HOUSING20"]
+    if "POP20" in fields:
+        fp, fh = fields["POP20"], fields["HOUSING20"]
+        has_people = lambda row: int(row[fp[0]:fp[0] + fp[1]]) > 0 or int(row[fh[0]:fh[0] + fh[1]]) > 0
+    else:
+        # Wyoming's block file is the TIGER2020PL edition, which has no counts: take each block's POP100 and HU100 from the
+        # state's P.L. 94-171 geographic header instead (the same 2020 counts), matched on the block's GEOID
+        lived_ids = set()
+        with zipfile.ZipFile(ROOT / "data" / "raw" / FOLDER / f"{ST}2020.pl.zip").open(f"{ST}geo2020.pl") as g:
+            for line in io.TextIOWrapper(g, encoding="latin-1"):
+                r = line.rstrip("\n").split("|")
+                if r[2] == "750" and (int(r[-7]) > 0 or int(r[-6]) > 0):
+                    lived_ids.add(r[8].split("US")[1])
+        fg = fields["GEOID20"]
+        has_people = lambda row: row[fg[0]:fg[0] + fg[1]].decode().strip() in lived_ids
     s.read(100)
     for _ in range(count):
         row = d.read(rlen)
         _, clen = struct.unpack(">II", s.read(8))
         rec = s.read(clen * 2)
         blocks += 1
-        if not (int(row[fp[0]:fp[0] + fp[1]]) > 0 or int(row[fh[0]:fh[0] + fh[1]]) > 0):
+        if not has_people(row):
             continue
         if struct.unpack("<i", rec[:4])[0] != 5:
             continue
@@ -198,7 +212,7 @@ def header():
         return math.degrees(lam) - ROT, math.degrees(math.asin((C - (rho * N) ** 2) / (2 * N)))
     anchor = lambda gx, gy: [*inv(X0 + gx * CELL, Y1 - gy * CELL), gx, gy]
     return {"w": W, "h": H, "cellMeters": CELL_M, "a": anchor(W * 0.1, H * 0.1), "b": anchor(W * 0.9, H * 0.9),
-            "source": f"U.S. Census Bureau, 2020 TIGER/Line tabulation blocks, {NAME} (POP20, HOUSING20)"
+            "source": f"U.S. Census Bureau, 2020 TIGER/Line tabulation blocks, {NAME} " + ("(POP20, HOUSING20)" if ST != "wy" else "(TIGER2020PL edition, with POP100 and HU100 from the P.L. 94-171 file)")
             + ("; reworked into this grid, which isn't a Census Bureau product. TIGER/Line is a registered trademark of the Census Bureau." if ST == "oh" else "")}
 
 

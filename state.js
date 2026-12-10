@@ -696,7 +696,39 @@ const NEW_JERSEY = {
   base: null,            // no precinct results or shapes here (docs/records/new-jersey.md)
 };
 
-export const STATES = [TEXAS, OKLAHOMA, KANSAS, SOUTH_CAROLINA, OHIO, IOWA, NEW_MEXICO, IDAHO, GEORGIA, SOUTH_DAKOTA, CALIFORNIA, RHODE_ISLAND, VERMONT, WEST_VIRGINIA, LOUISIANA, VIRGINIA, ALABAMA, NEW_HAMPSHIRE, CONNECTICUT, DELAWARE, NEW_JERSEY];
+// Wyoming comes from the MIT Election Data and Science Lab's public-domain (CC0) copy of the state's official precinct
+// results, not from the state's own site, whose terms limit reuse (docs/records/wyoming.md)
+const WYOMING = {
+  slug: 'wyoming',
+  name: 'Wyoming',
+  fips: '56',
+  countyCount: 23,
+  parallels: [41.7, 44.3], // scripts/build_landmask.py must use the same values
+  rotate: [107.55, 0],
+  middle: [-107.55, 43.0],
+  radiusScaleAt: [-107.55, 43.0], // where dots.js measures a block's radius
+  summary: 'The Nov. 3, 2026 general election: U.S. Senate, U.S. House, Governor and two more statewide races, by county. Official results.',
+  data: {
+    results: 'data/wy/results-2026.json',
+    history: null,
+    precincts: 'data/wy/blocks.json.gz', // one entry per county, for placing dots: same format as Texas's file
+    precinctShapes: null,                // county only: 29% of votes matched the 2020 Census precincts, under the 90% needed
+    land: 'data/wy/landmask.bin.gz',
+    cities: 'data/wy/cities.json',
+  },
+  results: { href: 'wyoming.html', title: 'See the results', text: 'U.S. Senate, U.S. House, Governor and two more statewide races in 2026, official. Flat or 3D by county, or Dots, one per voter.' },
+  flights: [],
+  tour: false,
+  authority: 'the Wyoming Secretary of State', // the pages add 's
+  returns: "official results in the MIT Election Data and Science Lab's public-domain copy",
+  official: true,        // the state's results page calls them official; MEDSL added Wyoming on Dec. 1, 2026 (docs/records/wyoming.md)
+  reporting: (meta, fmt) => `with all ${fmt(meta.reporting.precincts)} precincts reporting in all 23 counties`,
+  votesCounted: "the votes reported in the selected race in each county, for every candidate on the ballot, plus write-ins. Undervotes and overvotes aren't counted.",
+  statewideTotals: "Every county's figures match the Secretary of State's official summary exactly, for every candidate and for write-ins, overvotes and undervotes, and each of the five races accounts for the same 191,713 ballots.",
+  base: null,            // no precinct shapes that fit (docs/records/wyoming.md)
+};
+
+export const STATES = [TEXAS, OKLAHOMA, KANSAS, SOUTH_CAROLINA, OHIO, IOWA, NEW_MEXICO, IDAHO, GEORGIA, SOUTH_DAKOTA, CALIFORNIA, RHODE_ISLAND, VERMONT, WEST_VIRGINIA, LOUISIANA, VIRGINIA, ALABAMA, NEW_HAMPSHIRE, CONNECTICUT, DELAWARE, NEW_JERSEY, WYOMING];
 // the dot view: a Look on the state's own page (dotlook.js). Its old pages (voters.html, oklahoma-voters.html and the rest) forward there.
 for (const s of STATES) s.dots = `${s.results.href}?look=dots`;
 export const STATE = STATES.find(s => s.slug === document.documentElement.dataset.state) ?? TEXAS;
