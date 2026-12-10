@@ -76,7 +76,7 @@ document.querySelector('.key .stack').style.opacity = ease(raised);
 $('end').innerHTML = `${landW.last} won ${landCount.length} of ${counties.length} counties (${pct(sum(landCount, c => c.landSqMi), LAND, 0)} of the land).<br>
   ${W.last} won the state ${pct(W.votes, TOT)} to ${pct(L.votes, TOT)}.`;
 $('end').style.opacity = clamp01((p - 0.85) / 0.15);
-$('foot').textContent = `Data: Texas Secretary of State, unofficial returns as of ${res.meta.resultsUpdated}; U.S. Census Bureau.   iamnotastone.com/usavote`;
+$('foot').textContent = `Data: Texas Secretary of State, ${!/unofficial/i.test(res.meta.resultsSource) ? 'official results' : 'unofficial returns'} as of ${res.meta.resultsUpdated}; U.S. Census Bureau.   iamnotastone.com/usavote`;
 
 const page = $('page'), w = 900, h = 684;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });

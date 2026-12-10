@@ -66,7 +66,7 @@ const caps = [
   ['One dot per voter', `Taken down to one dot per person, the density is so vast you can't see it clearly from afar.`],
 ];
 caps.forEach(([t, d], i) => document.getElementById('c' + (i + 1)).insertAdjacentHTML('beforeend', cap(i + 1, t, d)));
-document.getElementById('foot').textContent = `Texas Secretary of State, election night returns (unofficial), as of ${res.meta.resultsUpdated}. ` +
+document.getElementById('foot').textContent = `Texas Secretary of State, ${!/unofficial/i.test(res.meta.resultsSource) ? 'official results' : 'election night returns (unofficial)'}, as of ${res.meta.resultsUpdated}. ` +
   `Dot placement is an estimate from 2024 precinct results and 2020 census blocks, not a record of anyone's vote.   iamnotastone.com/usavote/why.html`;
 
 for (const [id, name] of [['c1', 'map-counties'], ['c3', 'map-dots']]) {

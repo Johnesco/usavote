@@ -60,24 +60,24 @@ Two guided flights about the 2026 U.S. Senate race are labeled as such and offer
 
 | Race | Democrat | Republican | Statewide | Counties won (R / D) | Land in R-won counties |
 |---|---|---|---|---|---|
-| [U.S. Senate](https://iamnotastone.com/usavote/texas.html?race=u-s-senate) | James Talarico | Ken Paxton | D 55.1% – R 43.0% | 214 / 40 | 78% |
-| [Governor](https://iamnotastone.com/usavote/texas.html?race=governor) | Gina Hinojosa | Greg Abbott (inc.) | D 52.8% – R 45.7% | 217 / 37 | 79% |
+| [U.S. Senate](https://iamnotastone.com/usavote/texas.html?race=u-s-senate) | James Talarico | Ken Paxton | D 55.1% – R 42.9% | 214 / 40 | 78% |
+| [Governor](https://iamnotastone.com/usavote/texas.html?race=governor) | Gina Hinojosa | Greg Abbott (inc.) | D 52.8% – R 45.6% | 217 / 37 | 79% |
 | [Lieutenant Governor](https://iamnotastone.com/usavote/texas.html?race=lieutenant-governor) | Vikki Goodwin | Dan Patrick (inc.) | D 51.7% – R 45.6% | 218 / 36 | 80% |
 | [Attorney General](https://iamnotastone.com/usavote/texas.html?race=attorney-general) | Nathan Johnson | Mayes Middleton | D 52.4% – R 45.9% | 218 / 36 | 80% |
-| [Comptroller of Public Accounts](https://iamnotastone.com/usavote/texas.html?race=comptroller) | Sarah Eckhardt | Don Huffines | D 51.3% – R 46.2% | 220 / 34 | 80% |
-| [Commissioner of the General Land Office](https://iamnotastone.com/usavote/texas.html?race=land-commissioner) | Benjamin Flores | Dawn Buckingham (inc.) | D 51.4% – R 47.0% | 219 / 35 | 79% |
+| [Comptroller of Public Accounts](https://iamnotastone.com/usavote/texas.html?race=comptroller) | Sarah Eckhardt | Don Huffines | D 51.3% – R 46.1% | 219 / 35 | 80% |
+| [Commissioner of the General Land Office](https://iamnotastone.com/usavote/texas.html?race=land-commissioner) | Benjamin Flores | Dawn Buckingham (inc.) | D 51.5% – R 46.9% | 219 / 35 | 79% |
 | [Commissioner of Agriculture](https://iamnotastone.com/usavote/texas.html?race=agriculture-commissioner) | Clayton Tucker | Nate Sheets | D 51.3% – R 46.6% | 219 / 35 | 79% |
 | [Railroad Commissioner](https://iamnotastone.com/usavote/texas.html?race=railroad-commissioner) | Jon Rosenthal | Bo French | D 52.5% – R 45.5% | 218 / 36 | 80% |
-| [Supreme Court, Chief Justice](https://iamnotastone.com/usavote/texas.html?race=supreme-court-chief-justice) | Maggie Ellis | Jimmy Blacklock (inc.) | D 52.4% – R 47.6% | 219 / 35 | 80% |
+| [Supreme Court, Chief Justice](https://iamnotastone.com/usavote/texas.html?race=supreme-court-chief-justice) | Maggie Ellis | Jimmy Blacklock (inc.) | D 52.5% – R 47.5% | 219 / 35 | 80% |
 | [Supreme Court, Place 2 (unexpired term)](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-2) | Chari Kelly | James P. Sullivan (inc.) | D 52.3% – R 47.7% | 220 / 34 | 80% |
 | [Supreme Court, Place 7](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-7) | Kristen Hawkins | Kyle Hawkins (inc.) | D 52.8% – R 47.2% | 219 / 35 | 80% |
 | [Supreme Court, Place 8](https://iamnotastone.com/usavote/texas.html?race=supreme-court-place-8) | Gisela D. Triana | Brett Busby (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
-| [Court of Criminal Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-3) | Okey Anyiam | Thomas Smith | D 50.0% – R 47.6% | 220 / 34 | 80% |
-| [Court of Criminal Appeals, Place 4](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-4) | Audra Riley | Kevin Patrick Yeary (inc.) | D 51.7% – R 48.3% | 220 / 34 | 80% |
+| [Court of Criminal Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-3) | Okey Anyiam | Thomas Smith | D 50.1% – R 47.6% | 220 / 34 | 80% |
+| [Court of Criminal Appeals, Place 4](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-4) | Audra Riley | Kevin Patrick Yeary (inc.) | D 51.8% – R 48.2% | 220 / 34 | 80% |
 | [Court of Criminal Appeals, Place 9](https://iamnotastone.com/usavote/texas.html?race=criminal-appeals-place-9) | Holly Taylor | John Messinger | D 52.3% – R 47.7% | 220 / 34 | 80% |
 | [15th Court of Appeals, Chief Justice](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-chief-justice) | Jerry Zimmerer | Scott Brister (inc.) | D 51.8% – R 48.2% | 220 / 34 | 80% |
-| [15th Court of Appeals, Place 2](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-2) | Tom Baker | Scott K. Field (inc.) | D 52.0% – R 48.0% | 220 / 34 | 80% |
-| [15th Court of Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-3) | Marc M. Meyer | April Farris (inc.) | D 51.5% – R 48.5% | 220 / 34 | 80% |
+| [15th Court of Appeals, Place 2](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-2) | Tom Baker | Scott K. Field (inc.) | D 52.0% – R 48.0% | 219 / 34 | 80% |
+| [15th Court of Appeals, Place 3](https://iamnotastone.com/usavote/texas.html?race=fifteenth-court-place-3) | Marc M. Meyer | April Farris (inc.) | D 51.6% – R 48.4% | 220 / 34 | 80% |
 
 In every race the Democrat won statewide while the Republican won most counties and most of the land.
 
@@ -150,7 +150,7 @@ one dot for each voter in the race you were looking at, any race and year, for y
 A link with `?race=` opens that race, and older links with `?voters=1` come here too.
 To stay fast, the page draws only what's on screen, stops drawing when nothing moves, and, zoomed far out, leaves out dots stacked on the same pixel. From about a large metro inward, every voter's dot is drawn. `docs/PIPELINE.md` has the details.
 
-The **Texas Population Density Tour**, a guided flight, plays on its own (`?tour=1` opens on it), with one dot for each of the 9,889,704 people who voted in the 2026 U.S. Senate race.
+The **Texas Population Density Tour**, a guided flight, plays on its own (`?tour=1` opens on it), with one dot for each of the 9,930,553 people who voted in the 2026 U.S. Senate race.
 After the whole state, it visits one
 place at a time, and each visit runs from far to near: the metro from high up, then one county, then down to its most
 crowded spot. Houston (Harris), the border (Hidalgo), Austin and San Antonio, ending in the most crowded neighborhood in the
