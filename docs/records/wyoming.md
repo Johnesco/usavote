@@ -20,6 +20,8 @@ Saved 2026-12-10 with `curl` (`results/saved-at.txt`: 2026-12-10T20:29Z). The ow
 | 2020 Census redistricting file ([zip](https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Wyoming/wy2020.pl.zip)) | `census/wy2020.pl.zip` | 5,554,716 | `98dd7d035942fea2` |
 | 2020 census block shapes, TIGER2020PL edition ([zip](https://www2.census.gov/geo/tiger/TIGER2020PL/STATE/56_WYOMING/56/tl_2020_56_tabblock20.zip)) | `census/tl_2020_56_tabblock20.zip` | 85,237,560 | `42a14cc75a087e10` |
 | 2020 voting districts ([zip](https://www2.census.gov/geo/tiger/TIGER2020PL/STATE/56_WYOMING/56/tl_2020_56_vtd20.zip)), for the precinct match test only | `census/tl_2020_56_vtd20.zip` | 3,920,047 | `b8ab8bdb4d24a522` |
+| Wyoming Secretary of State, "Statewide Candidates Official Summary", 2026 General Election ([PDF](https://sos.wyo.gov/Elections/Docs/2026/Results/General/2026_General_Statewide_Candidates_Summary.pdf), 7 pages; server Last-Modified Nov. 7, 2026), saved 2026-12-10T21:00Z with the owner's OK ("Yes, save and compare"), for the check only | `state/2026_General_Statewide_Candidates_Summary.pdf` | 130,447 | `2f65cdfd310ccefe` |
+| The same as `pdftotext -table` text, which the build reads (it writes it if missing) | `state/2026_General_Statewide_Candidates_Summary.txt` | | `90192cc0b51c20cd` |
 
 **The block file is the TIGER2020PL edition**, not the TIGER2020/TABBLOCK20 one other states use. The PL edition has the same 2020 block shapes but no POP20 or HOUSING20 columns, so `build_landmask.py` takes each block's POP100 and HU100 from the P.L. 94-171 geographic header instead, matched on GEOID. Same 2020 counts; Delaware's land grid, rebuilt after the change, came out identical.
 
@@ -34,16 +36,16 @@ python scripts/build_precincts.py wy
 
 | Writes | SHA-256 (first 16) |
 |---|---|
-| `data/wy/results-2026.json` | `7b39d5547037812d` |
+| `data/wy/results-2026.json` | `25156a555731dd49` |
 | `data/wy/blocks.json.gz` (53,769 blocks, 22,100 with adults; 441,337 adults) | `c8fea8d23a4ce091` |
 | `data/wy/cities.json` (53 places; largest Cheyenne) | `4d3eb6434e83828f` |
 | `data/wy/landmask.bin.gz` (5,888 x 4,528 cells of 100 m; 39.4% of the box lived on) | `29d35caceea1c9a2` |
 
-**Checks that stop the build:** every row is Wyoming's 2026 general election, mode TOTAL, and none of the five races is a special election (one State Senate seat was); the 23 counties match the Census names and codes; every one of the 432 precincts reports all five races; in each precinct the five races add up to the same number of ballots once undervotes and overvotes are counted, with one known exception (below); each race adds up to 191,713 ballots statewide; one Democrat and one Republican per race; the winner has a majority; and every candidate's statewide total matches `EXPECT`, the figures read from the file on 2026-12-10.
+**Checks that stop the build:** every row is Wyoming's 2026 general election, mode TOTAL, and none of the five races is a special election (one State Senate seat was); the 23 counties match the Census names and codes; every one of the 432 precincts reports all five races; in each precinct the five races add up to the same number of ballots once undervotes and overvotes are counted, with one known exception (below); each race adds up to 191,713 ballots statewide; one Democrat and one Republican per race; the winner has a majority; every candidate's statewide total matches `EXPECT`, the figures read from the file on 2026-12-10; and every county's figure, for every candidate and for write-ins, overvotes and undervotes, plus the totals, matches the state's official summary exactly.
 
 **The one exception:** in Sheridan County, the Secretary of State race has one ballot fewer in precinct 12-1 (1,423) and one more in 13-1 (464) than the other four races there. It looks like one ballot tallied in the next precinct for that race. Statewide it evens out, and the county total is the same either way. The build allows exactly this pair. A Supreme Court retention is also one ballot off in Sheridan's 04-1; retentions aren't used.
 
-**Not checked against the state's own totals.** The Secretary of State posts its statewide summaries as PDFs. Chrome's viewer wouldn't give up their text, and saving them would be a download nobody had approved, so the totals below are MEDSL's. Its file is internally consistent (every race comes to the same ballots, precinct by precinct), but a typo carried over from the state wouldn't show. **To do:** save `2026_General_Statewide_Candidates_Summary.pdf` from the results page, with the owner's OK, and compare.
+**Checked against the state's own summary, 2026-12-10.** The Secretary of State's "Statewide Candidates Official Summary" gives every statewide race by county. For all five races, all 23 counties and the totals, MEDSL's figures match it exactly: each candidate, write-ins, overvotes and undervotes. The build now repeats this check every time. The PDF is used only for the check; nothing from it is published, and the Sources list links it. pdftotext's `-layout` mode scrambles its columns and `-raw` loses rows, so the build reads `-table` output. The summary names the Governor's Democrat "Kenneth R. Casner", with the period the build restores.
 
 **Expect:**
 
@@ -79,6 +81,5 @@ This is a reading of published pages and records, not legal advice. No one was a
 
 ## Gaps
 
-- Statewide totals not compared with the state's PDFs (above).
 - Wyoming's site terms weren't read again; this record leans on the 2026-11-08 survey.
 - The CC0 legal code wasn't read, only the deed (as on 2026-11-27).

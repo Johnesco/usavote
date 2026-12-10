@@ -724,7 +724,7 @@ const WYOMING = {
   official: true,        // the state's results page calls them official; MEDSL added Wyoming on Dec. 1, 2026 (docs/records/wyoming.md)
   reporting: (meta, fmt) => `with all ${fmt(meta.reporting.precincts)} precincts reporting in all 23 counties`,
   votesCounted: "the votes reported in the selected race in each county, for every candidate on the ballot, plus write-ins. Undervotes and overvotes aren't counted.",
-  statewideTotals: "For every candidate, the county figures add up exactly to the statewide totals in the Election Lab's file, and each of the five races accounts for the same 191,713 ballots once undervotes and overvotes are counted.",
+  statewideTotals: "Every county's figures match the Secretary of State's official summary exactly, for every candidate and for write-ins, overvotes and undervotes, and each of the five races accounts for the same 191,713 ballots.",
   base: null,            // no precinct shapes that fit (docs/records/wyoming.md)
 };
 
