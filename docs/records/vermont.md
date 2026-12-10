@@ -1,5 +1,12 @@
 # Vermont: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** The election file reads `isOfficial: true`, last updated Nov. 17, 2026, 6:58 PM, 247 of 247 towns; the build checks it. Files saved with `curl` at 2026-12-08T23:36:17Z under stamp 20261117185828 (13 files, with headers); the earlier ones are in `results/2026-11-09/`. The results files are byte for byte the Nov. 9 copies, so no vote changed.
+- `results-2026.json` `a387ae6d359e202a`, `blocks.json.gz` `bf5b967eb0c1653a`.
+- The table of statewide totals below is off by one or two votes for Lafleur (92,845), Ashe (203,376), Kronick (90,687) and Kemon (94,948): a slip in this record from the start; the data matches the state.
+- `state.js` sets `official: true`.
+
 Built 2026-11-09, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial.** The results site says "UNOFFICIAL" with all 247 towns reporting. The state canvassing committee certifies them; its date wasn't looked up. Save the files again after that, rebuild, and compare.

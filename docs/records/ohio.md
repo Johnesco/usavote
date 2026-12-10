@@ -1,5 +1,12 @@
 # Ohio: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** The build now reads the Secretary of State's "November 3, 2026 General Official Canvass", Statewide Races Summary (`data/raw/oh/official/statewide-races-summary.xlsx`, 262,475 bytes, SHA-256 `4042b6db5de2da26`, document dated Dec. 6, 2026), found through the [data portal](https://data.ohiosos.gov/portal/past-election-results) and saved through Chrome. The election-night XML is still read, only for races, candidates, parties and terms; its names are matched to the canvass's by last name and party. The build stops unless each sheet's 88 counties add up to its Total row, and any extra candidate in the canvass is a write-in.
+- U.S. Senate: Brown 2,301,042 to 2,354,302, Husted 2,077,748 to 2,104,029; 4,745,071 ballots counted. All 88 counties changed; no statewide leader changed; Wood County changed hands in the Supreme Court race (term beginning Jan. 1).
+- `results-2026.json` `5f73b477a59ed3fd`, `blocks.json.gz` `3df361c51c346b0c`.
+- `state.js` sets `official: true`; the "led" wording is gone. This section supersedes the reporting status and hashes below.
+
 Built 2026-11-08, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. It follows the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial and partial.** The file's status is `UnofficialPartial`, and its counties list 102,148 ballots outstanding (3,779 UOCAVA absentee, 98,369 provisional). The results site says the official canvass finishes about three weeks after the election, so save the file again after that, rebuild, and compare.

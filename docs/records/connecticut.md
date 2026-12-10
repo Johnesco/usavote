@@ -1,5 +1,12 @@
 # Connecticut: the record
 
+## Rebuilt 2026-12-08
+
+**Official, rebuilt 2026-12-08.** Version 59290 of the results site; every town's status in `townStatus` now reads "( Official Results )", and the build checks it. Files saved at 2026-12-08T23:38:37Z with headers; the earlier ones are in `results/2026-11-20/`. The site's files were Last-Modified Dec. 8, 2026, which the page gives as the update date.
+- Governor: Lamont 772,089 to 772,250, Fazio 524,205 to 524,233; 3 to 4 counties changed per race, none changed hands.
+- `results-2026.json` `c2cf308ed31b78ac`, `blocks.json.gz` `2a9e438c47c7e49c`.
+- `state.js` sets `official: true`. This section supersedes the status and hashes below.
+
 Built 2026-11-20, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct or By district view. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Towns added up by county.** Connecticut reports by town. The State's results list each town's county, and the 2020 Census files still have the 8 counties (the state switched to planning regions in 2022), so they match us-atlas's 2017 county shapes. Connecticut has had no county government since 1960; the counties are used here only as map areas.

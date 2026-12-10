@@ -82,9 +82,16 @@ index = {c["name"]: i for i, c in enumerate(counties)}
 # ---------- is everyone in? ----------
 home = page_text("home.html")
 assert "Unofficial Results" in home, "the state no longer calls results unofficial: change the pages' wording"
+saved_at = datetime.fromisoformat(json.loads((RAW / "results" / "SAVED.json").read_text(encoding="utf-8"))["savedAt"]).astimezone(CT)
+RETRIEVED = saved_at.date().isoformat()
 m = re.search(r"Results last updated: (\d+)/(\d+)/(\d{4}) (\d+):(\d\d) (AM|PM) CT", home)
-assert m, "no update stamp on the home page"
-stamp = datetime.strptime(" ".join(m.groups()), "%m %d %Y %I %M %p")
+# As saved in Dec. 2026, the site's pages show no update stamp: the header's last-updated box is empty. Then the time given is when
+# the files were saved, and Sources says so.
+NO_STAMP = m is None
+if NO_STAMP:
+    raw_home = (RAW / "results" / "home.html").read_text(encoding="utf-8", errors="replace")
+    assert '<div class="last-updated"></div>' in raw_home and "last updated" not in home.lower(), "no update stamp on the home page, and its box isn't empty"
+stamp = saved_at.replace(tzinfo=None) if NO_STAMP else datetime.strptime(" ".join(m.groups()), "%m %d %Y %I %M %p")
 UPDATED = f"{stamp:%b}. {stamp.day}, {stamp.year}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} CT"
 m = re.search(r"Ballots Cast ([\d,]+) Registered Voters ([\d,]+) Precincts Fully Reported 100 % 100 % Partially 0 Fully (\d+) Total (\d+)", home)
 assert m, "the home page doesn't show every precinct fully reported"
@@ -93,8 +100,6 @@ assert (int(m[3]), int(m[4])) == (PRECINCTS, PRECINCTS), m.groups()
 assert BALLOTS == BALLOTS_EXPECTED, (BALLOTS, "ballots cast changed")
 m = re.search(r"Provisionals Cast (\d+) Totals (\d+)", page_text("provisional.html"))
 assert m and int(m[2]) == PROVISIONAL_EXPECTED, (m and m.groups(), "provisional ballots changed: see the record")
-saved_at = datetime.fromisoformat(json.loads((RAW / "results" / "SAVED.json").read_text(encoding="utf-8"))["savedAt"]).astimezone(CT)
-RETRIEVED = saved_at.date().isoformat()
 
 # ---------- the media file: statewide totals and parties ----------
 media = {}
@@ -193,7 +198,7 @@ out = dict(
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"South Dakota Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's Statewide Export, checked against its media file and results page, as of {UPDATED}, retrieved {RETRIEVED}. The state offers its information for \"personal or informational use\" and makes no warranty that it is free of others' claims.",
+            f"South Dakota Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's Statewide Export, checked against its media file and results page, as of {UPDATED}, retrieved {RETRIEVED}.{' The site no longer shows when its results were last updated, so the time given is when they were saved.' if NO_STAMP else ''} The state offers its information for \"personal or informational use\" and makes no warranty that it is free of others' claims.",
             f"The site lists {PROVISIONAL_EXPECTED} provisional ballots cast statewide. They are counted, if accepted, just before the county canvass, so they may not be in these totals.",
             f"Left out: U.S. Senate, because no Democrat was on the ballot: {senate_text}. It can't be shown as a Democrat against a Republican. {' and '.join(one_party)} had one candidate. Also left out, as questions rather than contests between candidates: {', '.join(questions)}. Races not on the ballot statewide aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",

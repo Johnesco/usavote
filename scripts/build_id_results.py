@@ -14,8 +14,8 @@ that changes, and lists what it left out.
 
 Stops unless: the state still calls the results unofficial; every county and precinct is reporting; all 44 counties are in every
 mapped race and match the Census's codes and names; in each county, candidates plus over and under votes equal ballots cast, apart
-from the four rows in BALLOT_GAPS; each candidate's counties add up to the statewide figures in all the files; each county matches
-the spreadsheet; and the spreadsheet's precincts add up to its counties.
+from the three rows in BALLOT_GAPS; each candidate's counties add up to the statewide figures in all the files; each county matches
+the spreadsheet; and the spreadsheet's precincts add up to its counties, apart from the two precincts in SHEET_BLANK_PRECINCTS.
 
 Run:  python scripts/build_id_results.py
 """
@@ -53,12 +53,17 @@ RACES = {
 PARTY = {"Democratic": "DEM", "Republican": "REP", "Independent": "IND", "Libertarian": "L", "Constitution": "CON"}  # L: as Texas and Iowa, so the page text names it
 SUFFIX = {"SR", "JR", "II", "III", "IV"}
 # Ballots cast minus over votes, under votes and every candidate's votes, where that isn't 0 in a mapped race. The state's own summary
-# has the same 30-vote gap (docs/records/idaho.md). None of these changes a candidate's votes; three of these counties show no
-# write-ins at all. The script stops if any other row has a gap, or these change.
-BALLOT_GAPS = {("Caribou", "gov"): 3, ("Elmore", "gov"): 16, ("Gooding", "gov"): 12, ("Shoshone", "gov"): -1}
+# has the same 31-vote gap (docs/records/idaho.md). None of these changes a candidate's votes; these counties show no write-ins at
+# all. The script stops if any other row has a gap, or these change. Shoshone's -1 closed in the Dec. 3, 2026 publish, whose
+# spreadsheet has 140 Governor under votes there, not 141.
+BALLOT_GAPS = {("Caribou", "gov"): 3, ("Elmore", "gov"): 16, ("Gooding", "gov"): 12}
 # Candidates' precinct lists in the export add up short of their county figure here, in the Republican's row only. The spreadsheet's
 # precincts do add up, and the map doesn't read precincts. The script stops if another county shows this.
 EXPORT_PRECINCT_GAP_COUNTIES = {"Bingham", "Blaine"}
+# Since the Dec. 3, 2026 publish, the spreadsheet leaves these precincts' rows in the mapped races blank, as the export lists 0 for
+# them throughout; they hold the votes missing from the two counties above. In their counties, the spreadsheet's precincts must add
+# up to the export's precinct lists instead. The script stops if other precincts are blank in a mapped race, or these aren't.
+SHEET_BLANK_PRECINCTS = {("Bingham", "MORGAN'S PASTURE 28"), ("Blaine", "016 YALE")}
 
 
 def load(name):
@@ -103,7 +108,11 @@ UPDATED = f"{as_of:%b}. {as_of.day}, {as_of.year}, {as_of.hour % 12 or 12}:{as_o
 saved_at = datetime.fromisoformat(load("SAVED.json")["savedAt"]).astimezone(MT)
 RETRIEVED = saved_at.date().isoformat()
 summary_pdf = (RAW / "results" / "report-summary.txt").read_text(encoding="utf-8", errors="replace")
-assert as_of.strftime("%m/%d/%Y %H:%M") in summary_pdf, "the summary PDF is from a different publish than the export"
+# The PDF's "Last Updated" stamp is when it was made during the site's publish: 6 seconds after publishDate on Nov. 8 (when it also
+# fell in asOf's minute), 22 to 23 seconds after on Dec. 3, page by page (3 minutes after asOf). So it's checked against publishDate.
+stamps = {datetime.strptime(x, "%m/%d/%Y %H:%M:%S").replace(tzinfo=MT) for x in re.findall(r"Last Updated: (\d\d/\d\d/\d{4} \d\d:\d\d:\d\d)", summary_pdf)}
+published = datetime.fromisoformat(election["publishDate"][:19]).replace(tzinfo=timezone.utc)
+assert stamps and as_of <= published and all(timedelta(0) <= t - published <= timedelta(minutes=2) for t in stamps), ("the summary PDF is from a different publish than the export", sorted(stamps), published)
 
 # ---------- the spreadsheet: one row per county (or precinct), contest and line ----------
 xlsx = zipfile.ZipFile(RAW / "results" / "report-results.xlsx")
@@ -128,9 +137,12 @@ def sheet(name, want):
 county_sheet = defaultdict(dict)
 for county, contest, line, total in sheet("xl/worksheets/sheet1.xml", ["County", "Contest ID", "Ballot Name", "Total"]):
     county_sheet[(county.removesuffix(" County"), contest)][line] = int(total or 0)
-precinct_sheet = defaultdict(Counter)
-for county, contest, line, total in sheet("xl/worksheets/sheet2.xml", ["County", "Contest ID", "Ballot Name", "Total"]):
+precinct_sheet, sheet_blank = defaultdict(Counter), set()
+for county, precinct, contest, line, total in sheet("xl/worksheets/sheet2.xml", ["County", "Precinct", "Contest ID", "Ballot Name", "Total"]):
     precinct_sheet[(county.removesuffix(" County"), contest)][line] += int(total or 0)
+    if total is None and contest in RACES:
+        sheet_blank.add((county.removesuffix(" County"), precinct))
+assert sheet_blank == SHEET_BLANK_PRECINCTS, ("the spreadsheet's blank precincts in mapped races changed", sheet_blank)
 NOT_CANDIDATES = ("Ballots Cast", "Over Votes", "Under Votes")
 
 # ---------- each contest on the ballot statewide ----------
@@ -165,7 +177,9 @@ for item in everywhere:
                 precinct_gaps.add(name)
         x = county_sheet[(name, item)]
         assert {k: v for k, v in x.items() if k not in NOT_CANDIDATES} == votes, (item, name, "the spreadsheet's county row differs from the export")
-        assert {k: v for k, v in precinct_sheet[(name, item)].items() if k not in NOT_CANDIDATES} == votes, (item, name, "the spreadsheet's precincts don't add up to its county")
+        export_precincts = {o["name"]: sum(p["voteCount"] for p in o["precinctResults"]) for o in here["ballotOptions"]}
+        want = export_precincts if name in {c for c, _ in SHEET_BLANK_PRECINCTS} else votes
+        assert {k: v for k, v in precinct_sheet[(name, item)].items() if k not in NOT_CANDIDATES} == want, (item, name, "the spreadsheet's precincts don't add up to its county")
         gap = x["Ballots Cast"] - x["Over Votes"] - x["Under Votes"] - sum(votes.values())
         if gap: gaps[(name, item)] = gap
         assert row[3] == sum(votes.values()) <= x["Ballots Cast"], (item, name, "more votes than ballots")
@@ -232,7 +246,7 @@ gap_text = " and ".join(sorted(n for (n, _), g in gaps.items() if g > 0)).replac
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Idaho Secretary of State, Election Results (unofficial results; state canvass pending)",
+        resultsSource="Idaho Secretary of State, Election Results (unofficial results)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, precincts=PRECINCTS, precinctsReporting=status["Fully Reported"], ballotsCastGovernor=BALLOTS, registered=REGISTERED),

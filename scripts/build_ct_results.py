@@ -93,7 +93,7 @@ for t in L["countyTowns"]:
 assert len(town_county) == TOWNS and set(town_county) == set(L["townIds"]) == set(town_votes) == set(status)
 for tid, s in status.items():
     m = re.fullmatch(r"(\d+) of (\d+) \(100\.00%\)", s["PR"])
-    assert m and m.group(1) == m.group(2) and s["TS"] == "( *Unofficial Results )", (tid, s)
+    assert m and m.group(1) == m.group(2) and s["TS"] == "( Official Results )", (tid, s)
 
 
 def person(cid):
@@ -198,14 +198,14 @@ link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Connecticut Secretary of the State, Election Night Reporting, town results added up by county",
+        resultsSource="Connecticut Secretary of the State, Election Night Reporting (official results), town results added up by county",
         resultsUrl=ENR_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, precincts=TOWNS, precinctsReporting=TOWNS),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Connecticut Secretary of the State, {link(ENR_URL, 'Election Night Reporting')}: the results by town for each statewide office and U.S. House district, all {TOWNS} towns reporting, marked unofficial; data version {version}, last changed {UPDATED}, retrieved {RETRIEVED}.",
+            f"Connecticut Secretary of the State, {link(ENR_URL, 'Election Night Reporting')}: the results by town for each statewide office and U.S. House district, all {TOWNS} towns reporting; data version {version}, last changed {UPDATED}, retrieved {RETRIEVED}. The site marks these as official results.",
             "Connecticut lists a candidate nominated by more than one party on each party's line; their votes here are their lines added together, under the major party among them, and match the State's own combined totals. Each county's figures are its towns added up, and the towns add up exactly to the State's totals. Connecticut has no county government, but its 8 counties are still the Census Bureau's. Write-ins count as other votes. U.S. House is the 5 district races added up by county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau; the land grid here isn't a Census Bureau product.",

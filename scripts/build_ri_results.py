@@ -16,7 +16,8 @@ lists what it left out.
 The export also lists a "Federal" entry, ballots for federal offices only (such as from voters overseas). They belong to no town, so
 they aren't on the map; the script checks that towns plus that entry make the statewide figure, and Sources gives the count.
 
-Partial: about 90 precincts are marked "Partially Reported" (the count is pinned below), so the pages say "led", not "won".
+Official: the site marks these as official results. The Nov. 9 file had 90 precincts marked "Partially Reported"; the certified file of
+Nov. 25 has none, and the count is pinned below at 0.
 
 Stops unless: all 39 towns and the Federal entry are there and every town matches the Census; every town says it has reported, and
 the number of partly reported precincts is still the one written down; each candidate's
@@ -41,7 +42,7 @@ SITE_URL = "https://electionresults.ri.gov/results/public/rhodeisland/elections/
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES, TOWNS = 5, 39
 ET = timezone(timedelta(hours=-5))
-PARTIAL_EXPECTED = 90  # precincts the site marks "Partially Reported"; the script stops if this changes, so the pages' wording gets read again
+PARTIAL_EXPECTED = 0  # precincts the site marks "Partially Reported" (90 on Nov. 9, none in the official file of Nov. 25); the script stops if this changes, so the pages' wording gets read again
 
 # the export's contest name: (our id, label). U.S. Senate first: the race this state opens on.
 RACES = {
@@ -190,15 +191,14 @@ left_text = "; ".join(f"{office}, " + ", ".join(f"{n} ({word[p]}) {v:,}" for n, 
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Rhode Island Board of Elections, Election Results (unofficial and partial), towns added up by county",
+        resultsSource="Rhode Island Board of Elections, Election Results (official results), towns added up by county",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, towns=TOWNS, townsReporting=TOWNS, precincts=len(precincts), precinctsPartlyReported=PARTIAL, federalOnlySenateVotes=fed),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Rhode Island Board of Elections, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by city and town from the site's Media Export, as of {UPDATED}, retrieved {RETRIEVED}, added up by county here. The State of Rhode Island's {link('https://www.ri.gov/policies/copyright/', 'copyright policy')} says compiled information on its site is public information and may be distributed or copied, and asks for credit.",
-            f"Partial: the site marks {PARTIAL} of its {len(precincts):,} precincts \"Partially Reported\", so some ballots, such as provisional ballots, may still be added before the Board of Elections certifies the results.",
+            f"Rhode Island Board of Elections, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: results by city and town from the site's Media Export, as of {UPDATED}, retrieved {RETRIEVED}, added up by county here. The site marks these as official results, with every precinct reported. The State of Rhode Island's {link('https://www.ri.gov/policies/copyright/', 'copyright policy')} says compiled information on its site is public information and may be distributed or copied, and asks for credit.",
             f"Not on the map: {fed:,} U.S. Senate votes on federal-only ballots, which the results list apart from any town. They are in the state's totals but in no county.",
             f"Left out: {left_text}. In the Governor's race an independent finished second, which a map of a Democrat against a Republican can't show. U.S. House has two districts, so it isn't statewide. Ballot questions and local races aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, which county each town is in, cities, and each block's location and adults, for placing dots within a county.",
@@ -213,7 +213,7 @@ out = dict(
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 print("left out:", [o for o, _ in left_out], "; federal-only Senate votes:", fed)
-print(f"OK: {len(races)} races on {COUNTIES} counties from {TOWNS} towns; {PARTIAL} of {len(precincts)} precincts partly reported; unofficial; as of {UPDATED}, retrieved {RETRIEVED}.")
+print(f"OK: {len(races)} races on {COUNTIES} counties from {TOWNS} towns; {PARTIAL} of {len(precincts)} precincts partly reported; official; as of {UPDATED}, retrieved {RETRIEVED}.")
 for r in races:
     dm = next(c for c in r["candidates"] if c["party"] == "DEM"); rp = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:20} {dm['name']} {dm['votes']:,} vs {rp['name']} {rp['votes']:,}; total {sum(row[3] for row in r['counties']):,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties")

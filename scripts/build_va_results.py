@@ -137,14 +137,14 @@ link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Virginia Department of Elections, Election Results, media export (unofficial results; certification pending)",
+        resultsSource="Virginia Department of Elections, Election Results, media export (official results)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, precincts=precincts, precinctsReporting=precincts),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county and independent city land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i], a county or independent city",
         sources=[
-            f"Virginia Department of Elections, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county and independent city, as of {UPDATED}, retrieved {RETRIEVED}, from the site's media export, with all {COUNTIES} localities and {precincts:,} precincts reporting. Results become official when the State Board of Elections certifies them.",
+            f"Virginia Department of Elections, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: results by county and independent city, as of {UPDATED}, retrieved {RETRIEVED}, from the site's media export, with all {COUNTIES} localities and {precincts:,} precincts reporting. The site marks these as official results.",
             "U.S. Senate is the one statewide race between candidates; write-ins count as other votes. U.S. House is the 11 district races added up by locality. Constitutional amendments and other district races aren't here.",
             "Virginia's 38 independent cities belong to no county; the Census Bureau counts them as county equivalents, as this site does.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county and city land area and codes, cities, and each block's location and adults, for placing dots within a locality.",

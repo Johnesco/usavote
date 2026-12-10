@@ -63,8 +63,8 @@ assert all(r[3] >= 10 for r in table)
 cs = sorted((dict(name=title(n), last=title(n).split()[-1], party=PARTY[p], incumbent=(n == "SHELLEY MOORE CAPITO"), votes=v)
              for (n, p), v in zip(x["candidates"], sums)), key=lambda c: -c["votes"])
 link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
-UPDATED = "Nov. 9, 2026, 4:36 PM ET"
-RETRIEVED = "2026-11-09"
+UPDATED = "Nov. 17, 2026, 9:30 AM ET"  # the page's "Last updated", as read 2026-12-08
+RETRIEVED = "2026-12-08"  # read again in Chrome; the first reading was 2026-11-09
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",

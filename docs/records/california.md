@@ -1,5 +1,12 @@
 # California: the record
 
+## Rebuilt 2026-12-08
+
+**Rebuilt 2026-12-08, still unofficial.** `ca_results_save.py` saved 474 files at 2026-12-08T23:46:34Z; every race's report time is Dec. 3, 2026, 5:07 PM, with 100% of 23,860 precincts. Counties were due to report final results by Dec. 4, and the Secretary of State certifies by Dec. 11. The Unprocessed Ballots Report now answers scripts with a bot check, so it wasn't saved again, and the build no longer reads it: the pages no longer give ballots left to count, and no longer say "led". The save script now skips its own dated backup folders.
+- Governor: Becerra 6,914,755 to 8,746,865, Hilton 3,625,315 to 4,574,419. All 58 counties changed. Butte, Kern and Tulare changed hands to the Democrat in some races; Butte's Attorney General lead is 3 votes.
+- `results-2026.json` `2556832984d0d40e`, `blocks.json.gz` `6bccfffb9debc6fc`.
+- Rebuild after Dec. 11 certification.
+
 Built 2026-11-09, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct view or precinct menu. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Results are unofficial and partial.** Every precinct shows as reporting, but California counts mail ballots for weeks. The state's Unprocessed Ballots Report estimated **3,002,342 ballots still to process** as of Nov. 8, 2026, 5:00 p.m., beside 10,622,926 processed. Counties report final results by Dec. 4, 2026, and the Secretary of State certifies them by Dec. 11, 2026. So the pages say "led", not "won", and give the outstanding count. Save the files again after Dec. 11, rebuild, and compare. The map will change noticeably before then: about 22% of ballots weren't in these totals.

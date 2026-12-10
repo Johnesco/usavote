@@ -1,21 +1,26 @@
 """Build data/oh/results-2026.json: Ohio's Nov. 3, 2026 statewide races, by county. The results adapter for Ohio
 (docs/PIPELINE.md, Part 6; record in docs/records/ohio.md).
 
-Source, a NIST 1500-100 XML file from the Ohio Secretary of State, saved by plain curl into data/raw/oh/results/:
-  https://liveresults.ohiosos.gov/Api/v1/download?filename=VSSC1622XmlFileBlob
+Sources, under data/raw/oh/ (not committed):
+  official/statewide-races-summary.xlsx: the Secretary of State's "November 3, 2026 General Official Canvass", Statewide Races
+    Summary, from the data portal's Past Election Results, saved from Chrome on 2026-12-08 (scripts get a 403). Every vote count
+    and every county's ballots counted come from it.
+  results/VSSC1622-2026-11-08.xml: the election-night NIST 1500-100 file from the old results site (liveresults.ohiosos.gov,
+    now retired), saved by plain curl. It's read only for which races there are, each candidate's party code, last name and term
+    dates, and the U.S. House candidates' parties; its votes are replaced by the official canvass's, county by county.
 Land area and county codes: the 2020 Census redistricting file's county records (data/raw/oh/census/oh2020.pl.zip).
 
-These results are UNOFFICIAL AND PARTIAL: the file's own Status is "UnofficialPartial", and its counties list UOCAVA absentee and
-provisional ballots still outstanding. The outstanding counts are carried into the file's meta for the page to quote.
+These results are OFFICIAL: the spreadsheet is the official canvass. Its candidates must be the XML's, but for write-ins the
+canvass adds ("(WI)" in its column names), which go in "other".
 
 Maps only statewide candidate races with exactly one Democrat and one Republican; everyone else, Libertarians and write-ins
 included, goes in "other". State Issue 3 (yes or no) and the races below statewide aren't mapped.
 
-Stops unless: the file's status is the one the page's wording was written for, all precincts are reporting, all 88 counties are
-there and match the Census file one to one, every candidate has one count for the state and one for each county, each candidate's
-counties add up to the file's state figure, and no county's votes in a race exceed its ballots cast. The file gives no separate
-county total for a race, so that last check is the only outside one a county's candidates can be held to. One county fails it
-(BALLOTS_TOO_LOW, below): that's named here and in docs/records/ohio.md, not fixed, and any change to it stops the build.
+Stops unless: the XML is the same election-night file, the canvass has all 88 counties matching the Census file one to one, each
+of its candidate columns adds up over the counties to its own Total row, every XML candidate is in the canvass and every other
+canvass candidate is a write-in, and no county's votes in a race exceed its ballots counted. The XML's checks still run on the XML:
+all precincts reporting, counties adding up to its state figures, and its one county with more votes than ballots cast
+(BALLOTS_TOO_LOW, below), which any change stops.
 
 Run:  python scripts/build_oh_results.py
 """
@@ -25,6 +30,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 from chamber import chamber_race, summary as chamber_summary
@@ -35,7 +41,10 @@ FEED = RAW / "results" / "VSSC1622-2026-11-08.xml"
 OUT = ROOT / "data" / "oh" / "results-2026.json"
 SITE_URL = "https://liveresults.ohiosos.gov/"
 FEED_URL = "https://liveresults.ohiosos.gov/Api/v1/download?filename=VSSC1622XmlFileBlob"
-RETRIEVED = "2026-11-08"
+RETRIEVED = "2026-12-08"  # the official canvass; the XML was saved 2026-11-08
+OFFICIAL = RAW / "official" / "statewide-races-summary.xlsx"
+OFFICIAL_URL = "https://publicfiles.ohiosos.gov/election-results/past-elections/2026/General%20Election:%20November%203,%202026/group1/statewide-races-summary.xlsx"
+PORTAL_URL = "https://data.ohiosos.gov/portal/past-election-results"
 STATUS = "UnofficialPartial"  # if this changes, state.js's wording has to be read again before the page can say anything new
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES = 88
@@ -179,8 +188,107 @@ for contest in election.find("{*}ContestCollection"):
     races.append(dict(id=rid, office=name, label=label(term), group=group, candidates=cands, counties=table))
 
 assert len(races) == len(RACES), "statewide races differ from the RACES table"
+
+# ---------- the official canvass: every vote count, county by county ----------
+X = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+book = zipfile.ZipFile(OFFICIAL)
+print(f"{OFFICIAL.name}: SHA-256 {hashlib.sha256(OFFICIAL.read_bytes()).hexdigest()}")
+shared = ["".join(t.text or "" for t in si.iter(X + "t")) for si in ET.fromstring(book.read("xl/sharedStrings.xml"))]
+sheet_names = [e.get("name") for e in ET.fromstring(book.read("xl/workbook.xml")).iter(X + "sheet")]
+modified = re.search(r"<dcterms:modified[^>]*>(\d{4}-\d\d-\d\d)T", book.read("docProps/core.xml").decode())[1]
+UPDATED = day(modified)  # the canvass file's own date
+
+
+def column(ref):
+    n = 0
+    for ch in re.match(r"[A-Z]+", ref).group(): n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def canvass(sheet):
+    """One sheet: {race title: [(column name, total, [votes in each county's row])]}, and each row's ballots counted."""
+    rows = []
+    for row in ET.fromstring(book.read(f"xl/worksheets/sheet{sheet_names.index(sheet) + 1}.xml")).iter(X + "row"):
+        r = {}
+        for c in row.iter(X + "c"):
+            v = c.find(X + "v")
+            if v is not None: r[column(c.get("r"))] = shared[int(v.text)] if c.get("t") == "s" else v.text
+        rows.append(r)
+    assert rows[0][0].startswith("November 3, 2026 General Official Canvass"), (sheet, rows[0][0])
+    assert [rows[1][j] for j in range(5)] == ["County Name", "Region Name", "Media Market", "Registered Voters", "Ballots Counted"], sheet
+    assert rows[2][0] == "Total" and rows[3][0] == "Percentage" and len(rows) == 4 + COUNTIES, sheet
+    row_index = [index[by_name[norm(r[0])]["fips"]] for r in rows[4:]]  # a KeyError is a county the Census file doesn't know
+    assert sorted(row_index) == list(range(COUNTIES)), (sheet, "counties listed twice or missing")
+    cast = [0] * COUNTIES
+    for i, r in zip(row_index, rows[4:]): cast[i] = int(r[4])
+    assert sum(cast) == int(rows[2][4]), (sheet, "ballots counted don't add up")
+    out, title = {}, None
+    for j in range(6, max(rows[1]) + 1):
+        if rows[0].get(j): title = " ".join(rows[0][j].split()); out[title] = []
+        votes = [0] * COUNTIES
+        for i, r in zip(row_index, rows[4:]): votes[i] = int(r.get(j, 0))
+        assert sum(votes) == int(rows[2][j]), (sheet, title, rows[1][j], "counties don't add up to the Total row")
+        out[title].append((" ".join(rows[1][j].split()), int(rows[2][j]), votes))
+    return out, cast
+
+
+official, cast = {}, None
+for sheet in ("Statewide Offices", "Supreme Court", "U.S. Congress"):
+    got, c = canvass(sheet)
+    assert cast is None or c == cast, ("sheets disagree on ballots counted", sheet)
+    official.update(got); cast = c
+WRITE_IN = re.compile(r"(.+) \(WI\)\*$")
+PLAIN = lambda name: re.sub(r" \((D|R|L|WI)\)\*?$", "", name)  # the canvass writes the party after the name
+CANVASS_PARTY = {"D": "DEM", "R": "REP", "L": "L", "WI": "W"}  # no letter: an independent or a party the canvass doesn't name
+
+
+def match_key(name, party):
+    """The two files spell some names differently (Robert A. McColley, Robert McColley), so a candidate is matched on the
+    first person's last name and the party, which has to be unique in its race."""
+    first = name.split(" and ")[0].split()
+    last = next(w for w in reversed(first) if w.upper().strip(".") not in {"JR", "SR", "II", "III", "IV"})
+    return norm(last), party
+
+
+def canvass_key(column_name):
+    m = re.search(r" \((D|R|L|WI)\)\*?$", column_name)
+    return match_key(PLAIN(column_name), CANVASS_PARTY[m[1]] if m else "other")
+TITLES = {
+    "u-s-senate": "U.S. Senator Unexpired Term Ending 01/03/2029",
+    "governor": "Governor and Lieutenant Governor",
+    "attorney-general": "Attorney General",
+    "auditor": "Auditor of State",
+    "secretary-of-state": "Secretary of State",
+    "treasurer": "Treasurer of State",
+    "supreme-court-jan-1": "Justice of the Supreme Court Term Commencing 01/01/2027",
+    "supreme-court-jan-2": "Justice of the Supreme Court Term Commencing 01/02/2027",
+}
+over_canvass, added_write_ins = set(), []
+for race in races:
+    cols = {canvass_key(n): (n, total, votes) for n, total, votes in official[TITLES[race["id"]]]}
+    assert len(cols) == len(official[TITLES[race["id"]]]), (race["id"], "two candidates with the same last name and party")
+    table = [[0, 0, 0, 0] for _ in counties]
+    cands = []
+    for c in race["candidates"]:
+        k = match_key(c["name"], c["party"] if c["party"] in ("DEM", "REP", "L", "W") else "other")
+        n, total, votes = cols.pop(k)  # a KeyError is an election-night candidate the canvass doesn't have
+        cands.append({**c, "votes": total})
+        for i, v in enumerate(votes):
+            table[i][{"DEM": 0, "REP": 1}.get(c["party"], 2)] += v; table[i][3] += v
+    for n, total, votes in cols.values():  # the canvass's own write-ins
+        m = WRITE_IN.fullmatch(n)
+        assert m, (race["id"], n, "a candidate the election-night file didn't have who isn't a write-in")
+        cands.append(dict(name=m[1], last=m[1].split()[-1], party="W", incumbent=False, votes=total))
+        added_write_ins.append((race["id"], m[1]))
+        for i, v in enumerate(votes): table[i][2] += v; table[i][3] += v
+    for row, n, c in zip(table, cast, counties):
+        if row[3] > n: over_canvass.add(c["name"])
+    race["candidates"] = sorted(cands, key=lambda c: -c["votes"])
+    race["counties"] = table
+assert not over_canvass, ("more votes than ballots counted in the official canvass", over_canvass)
+print("write-ins in the canvass and not in the election-night file, counted as other:", added_write_ins)
 assert over == set(BALLOTS_TOO_LOW), ("the counties with more votes than ballots cast changed", over)
-print("WARNING, more votes than ballots cast in the file, votes used as published:", BALLOTS_TOO_LOW)
+print("election-night file only, replaced below by the canvass: more votes than ballots cast in", BALLOTS_TOO_LOW)
 order = [v[0] for v in RACES.values()]
 races.sort(key=lambda r: order.index(r["id"]))
 print("left out:", left_out)
@@ -209,6 +317,20 @@ for contest in election.find("{*}ContestCollection"):
                 here = house_votes[num].setdefault(row_of[unit], {})  # a KeyError is a unit that's neither the district nor a county
                 assert k not in here, (contest.get("Name"), k, unit); here[k] = n
         assert k in house_expect[num], (contest.get("Name"), k, "no district total")
+# the official canvass's votes in place of the election-night file's, with each candidate's party from that file
+for num in house_votes:
+    party_of = {match_key(k[0], k[1] if k[1] in ("DEM", "REP", "L", "W") else "other"): k for k in house_expect[num]}
+    votes_now, expect_now = {}, {}
+    for n, total, votes in official[f"Representative to Congress - District {num:02d}"]:
+        m = WRITE_IN.fullmatch(n)
+        k = party_of.pop(canvass_key(n), None) or (m and (m[1], "W"))
+        assert k, (num, n, "a candidate the election-night file didn't have who isn't a write-in")
+        expect_now[k] = total
+        for i, v in enumerate(votes):
+            if v: votes_now.setdefault(i, {})[k] = v
+    assert not party_of, (num, "election-night candidates missing from the canvass", party_of)
+    assert set(votes_now) == set(house_votes[num]), (num, "the counties a district's votes come from changed")
+    house_votes[num], house_expect[num] = votes_now, expect_now
 house = chamber_race("u-s-house", "U.S. House", "Federal", "Representative to Congress", 15, house_votes, COUNTIES, expect=house_expect)
 races.append(house)
 print(chamber_summary(house))
@@ -219,18 +341,15 @@ TIGER = ("TIGER/Line&reg; is a registered trademark of the U.S. Census Bureau. T
 out = dict(
     meta=dict(
         election="2026 November General Election (Nov. 3, 2026)",
-        resultsSource=f"Ohio Secretary of State, Ohio Decides results file (unofficial and partial: file status {STATUS}; official canvass pending)",
-        resultsUrl=SITE_URL, resultsFile=FEED_URL,
+        resultsSource="Ohio Secretary of State, November 3, 2026 General Official Canvass, Statewide Races Summary (official results)",
+        resultsUrl=PORTAL_URL, resultsFile=OFFICIAL_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
-        status=STATUS,
         precincts=precincts,
-        ballotsOutstanding=uocava + provisional,
-        uocavaOutstanding=uocava,
-        provisionalOutstanding=provisional,
+        ballotsCounted=sum(cast),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Ohio Secretary of State, {link(SITE_URL, 'Ohio Decides')}, Nov. 3, 2026 general election: {link(FEED_URL, 'results file')}, generated {UPDATED}, retrieved {RETRIEVED}. Unofficial and partial; the file's status is &ldquo;{STATUS}&rdquo;. &copy; 2026 Ohio Secretary of State. All Rights Reserved, per the results site's footer.",
+            f"Ohio Secretary of State, {link(PORTAL_URL, 'Past Election Results')}, November 3, 2026 General Official Canvass: {link(OFFICIAL_URL, 'Statewide Races Summary')}, the official results by county, dated {UPDATED}, retrieved {RETRIEVED}. Candidates' parties and terms are from the election-night results file of the Secretary of State's former Ohio Decides site. &copy; 2026 Ohio Secretary of State. All Rights Reserved, per the results site's footer.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county; {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, blocks, for where people were counted. <b>{TIGER}</b>",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html', 'Cartographic Boundary Files')}, 2017 counties, via {link('https://github.com/topojson/us-atlas', 'us-atlas')} v3.0.1 (counties-10m.json).",
             f"Software: {link('https://threejs.org', 'three.js')} r160, {link('https://github.com/d3/d3-geo', 'd3-geo')} 3.1.1, {link('https://github.com/topojson/topojson-client', 'topojson-client')} 3.1.0.",
@@ -241,8 +360,7 @@ out = dict(
 )
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
-print(f"OK: {len(races)} races, {COUNTIES} counties, status {STATUS}, {precincts:,} precincts all reporting; counties match the state figures.")
-print(f"outstanding {uocava + provisional:,} ({uocava:,} UOCAVA absentee, {provisional:,} provisional); generated {UPDATED}")
+print(f"OK: {len(races)} races, {COUNTIES} counties, official canvass dated {UPDATED}, {sum(cast):,} ballots counted; counties match the canvass's totals.")
 for r in races:
     d = next(c for c in r["candidates"] if c["party"] == "DEM"); p = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:22} {r['label']:45} {d['name']} {d['votes']:,} vs {p['name']} {p['votes']:,}; other {sum(c['votes'] for c in r['candidates']) - d['votes'] - p['votes']:,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties")

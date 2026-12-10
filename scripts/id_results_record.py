@@ -16,7 +16,8 @@ from pathlib import Path
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw" / "id" / "results"
 SITE = "https://results.voteidaho.gov"
 API = f"{SITE}/results/public/api"
-J = f"{SITE}/cdn/results/8c9d6490-6c2e-460e-8e42-0d1c8609ce42"  # the state's id on the site; election.json lists each report's file name
+J = f"{SITE}/cdn/results/8c9d6490-6c2e-460e-8e42-0d1c8609ce42"  # the state's id on the site; election.json lists each report's file name,
+# which changes with each publish (these are the Dec. 3, 2026 publish's, saved 2026-12-08)
 FILES = {
     "export-nov2026.json": f"{SITE}/cdn/results/id/export-nov2026.json",
     "election.json": f"{API}/elections/id/nov2026",
@@ -24,9 +25,9 @@ FILES = {
     "localities.json": f"{API}/elections/id/nov2026/localities",
     "vr.json": f"{API}/elections/id/nov2026/vr",
     "jurisdiction.json": f"{API}/jurisdictions/id",
-    "report-results.xlsx": f"{J}/Results_de904bcd-2e23-44f8-93f2-7b88eeca9079.xlsx",
-    "report-ballots-cast.xlsx": f"{J}/Ballots%20Cast%20by%20Precinct_f3bf6f17-fead-4a91-85b9-62e50d6128d6.xlsx",
-    "report-summary.pdf": f"{J}/Summary%20Results%20with%20Contest-Level%20Details_07f6ba47-02cd-451f-970c-7b5f0b8eac1d.PDF",
+    "report-results.xlsx": f"{J}/Results_067f36bf-917d-4ccc-bae4-b2ffea2bb348.xlsx",
+    "report-ballots-cast.xlsx": f"{J}/Ballots%20Cast%20by%20Precinct_a70fd05d-5620-4607-9bc9-fec282bfb106.xlsx",
+    "report-summary.pdf": f"{J}/Summary%20Results%20with%20Contest-Level%20Details_9200fde5-4890-4416-a3d6-9ba69ad1a785.PDF",
 }
 subprocess.run(["pdftotext", "-layout", str(RAW / "report-summary.pdf"), str(RAW / "report-summary.txt")], check=True)
 files = {}

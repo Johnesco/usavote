@@ -225,6 +225,7 @@ def simplify_all(rings_of):
 STATES = {  # state: (Census code, a middle latitude, size of its U.S. House delegation)
     "ok": ("40", 35.5, 5), "oh": ("39", 40.2, 15), "ia": ("19", 42, 4), "id": ("16", 45.5, 2), "ga": ("13", 32.7, 14),
     "ri": ("44", 41.6, 2), "sc": ("45", 33.6, 7), "nm": ("35", 34.2, 3),
+    "nj": ("34", 40.1, 12),
 }
 CB_STEM = "cb_2024_us_cd119_500k"  # the national file, clipped to the shoreline; a state's TIGER/Line file runs out over water
 CB = "U.S. Census Bureau, 2024 Cartographic Boundary Files, 119th Congressional Districts (1:500,000)"

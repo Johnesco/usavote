@@ -7,8 +7,9 @@ Sources (snapshots saved in data/raw/):
   * Texas Secretary of State, Election Night Returns API, 2026 November General Election
     (election id 53815), county-level results:
     https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/countyInfo/53815
-  * Texas Secretary of State statewide results page (used as a cross-check):
-    https://electionresults.sos.state.tx.us/results.html
+  * The same site's election file, the statewide, federal and district races' totals that its pages show, marked official
+    (used as a cross-check; the old statewide page, electionresults.sos.state.tx.us, still showed election night's figures on
+    2026-12-08): https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/53815
   * U.S. Census Bureau, 2024 Gazetteer Files, counties (land area, FIPS codes):
     https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip
 
@@ -20,6 +21,7 @@ import csv
 import html
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,8 +52,9 @@ RACES = {
 NAME_FIX = {
     "DIBIANCA": "DiBianca",  # Arthur DiBianca (L, Railroad Commissioner): https://ballotpedia.org/Arthur_DiBianca
 }
-# the statewide page names this race without the " - UNEXPIRED TERM" suffix used in the county feed
-PAGE_ALIAS = {"JUSTICE, SUPREME COURT, PLACE 2 - UNEXPIRED TERM": "JUSTICE, SUPREME COURT, PLACE 2"}
+# the election file names each race as the county feed does
+PAGE_ALIAS = {}
+RETRIEVED = "2026-12-08"  # both files saved again after the results site marked them official; the first copies were 2026-11-04
 
 
 def cap_word(w):
@@ -94,15 +97,19 @@ for c in sos.values():
         seen.setdefault(r["N"].strip(), []).append(c["N"])
 statewide = [n for n, cs in seen.items() if len(cs) == 254]
 
-# --- SOS statewide page, for the cross-check ---------------------------------------------
-page = html.unescape((RAW / "sos-results-statewide.html").read_text(encoding="utf-8"))
-updated = re.search(r"Updated ([^)]+?)\s*\)", page).group(1).strip()
-blocks = re.split(r'<div class="election">', page)[1:]
+# --- the site's own statewide, federal and district totals, for the cross-check ---------------
+election = json.loads((RAW / "sos-election-53815.json").read_text())
+part = lambda k: json.loads(base64.b64decode(election[k]))
+home = part("Home")
+assert home["CountiesReporting"]["CR"] == home["CountiesReporting"]["CT"] == 254, home["CountiesReporting"]
+# the file gives no time zone for its stamp, so only the date is shown (20:22 that day, whether UTC or Central)
+stamp = datetime.strptime(home["LastUpdatedTime"], "%b %d, %Y %H:%M:%S")
+updated = f"{stamp:%m/%d/%Y}"
 page_totals = {}
-for b in blocks:
-    name = b[: b.index("</div>")].strip()
-    rows = re.findall(r'class="party">([^<]+)</td><td class="candidate">([^<]+)</td><td class="ballot">([\d,]+)', b.split('<div class="election">')[0])
-    page_totals.setdefault(name, {r[1].strip(): int(r[2].replace(",", "")) for r in rows})
+for k in ("StateWide", "Federal", "Districted"):
+    for r in part(k)["Races"]:
+        assert r["N"].strip() not in page_totals, r["N"]
+        page_totals[r["N"].strip()] = {c["N"].strip(): c["V"] for c in r["Candidates"]}
 
 races = []
 for office in statewide:
@@ -204,10 +211,10 @@ races += house_races
 out = dict(
     meta=dict(
         election="2026 November General Election (Nov. 3, 2026)",
-        resultsSource="Texas Secretary of State, Election Night Returns (unofficial results; official canvass pending)",
+        resultsSource="Texas Secretary of State, Election Results (official results)",
         resultsUrl="https://goelect.txelections.civixapps.com/ivis-enr-ui/races",
         resultsApi="https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/countyInfo/53815",
-        resultsUpdated=updated + " (Central)", retrieved="2026-11-04",
+        resultsUpdated=updated, retrieved=RETRIEVED,
         landSource="U.S. Census Bureau, 2024 Gazetteer Files (counties), ALAND_SQMI",
         landUrl="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
@@ -219,7 +226,7 @@ out = dict(
 )
 (ROOT / "data" / "results-2026.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
 print(f"OK: {len(races) - len(house_races)} statewide races and {len(house_races)} legislative chambers, all precincts reporting; "
-      f"every candidate's total matches the SOS statewide page ({updated}).")
+      f"every candidate's total matches the site's own totals ({updated}).")
 for r in house_races:
     print(f"  {r['id']:20} {len(r['districts'])} districts, seats {r['seats']}, votes " +
           ", ".join(f"{c['party']} {c['votes']:,}" for c in r["candidates"]))

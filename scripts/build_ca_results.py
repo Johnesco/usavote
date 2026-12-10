@@ -3,15 +3,16 @@
 
 Sources, under data/raw/ca/ (not committed):
   results/<race>/<county>.json, results/<race>/statewide.json: the Secretary of State's results API, saved by scripts/ca_results_save.py
-  results/unprocessed-extract.json: the statewide row of the Unprocessed Ballots Report, read in a browser
   census/ca2020.pl.zip: county codes, names and land area
 
 Maps every statewide contest with exactly one Democrat and one Republican. California's top-two system can put two candidates of one
 party in November (Insurance Commissioner had two Democrats), and Superintendent of Public Instruction is nonpartisan; those are left
 out and listed. There's no U.S. Senate race in California in 2026.
 
-Counting goes on for weeks here: about 3 million ballots were left to count when these files were saved, so the pages call the
-results partial and say "led", not "won".
+Counting went on for weeks here. When saved on Nov. 9, 2026, about 3 million ballots were left to count (the Unprocessed Ballots
+Report, read in a browser; kept in data/raw/ca/results/2026-11-09/unprocessed-extract.json). That report can't be saved without a
+browser, so it isn't read any more. The feed as saved Dec. 8 was last updated Dec. 3; counties' final reports were due Dec. 4 and the
+Secretary of State certifies by Dec. 11, 2026 (dates from that report), so the results are still unofficial.
 
 Stops unless: every race has all 58 counties, matching the Census names; each county file's statewide block matches the race's
 statewide file; each candidate's counties add up to the statewide figure; and the API still says every precinct has reported.
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "ca"
 OUT = ROOT / "data" / "ca" / "results-2026.json"
 SITE_URL = "https://electionresults.sos.ca.gov/"
-UNPROCESSED_URL = "https://electionresults.sos.ca.gov/unprocessed-ballots-status"
+COUNTIES_FINAL_BY, CERTIFY_BY = "Dec. 4, 2026", "Dec. 11, 2026"  # from the Unprocessed Ballots Report, read 2026-11-09
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES = 58
 PT = timezone(timedelta(hours=-8))
@@ -75,7 +76,6 @@ index = {slug(c["name"]): i for i, c in enumerate(counties)}
 
 saved = load(RAW / "results" / "SAVED.json")
 RETRIEVED = datetime.fromisoformat(saved["savedAt"]).astimezone(PT).date().isoformat()
-unproc = load(RAW / "results" / "unprocessed-extract.json")
 
 
 def stamp(text):
@@ -135,15 +135,15 @@ left_text = "; ".join(f"{office}, " + " and ".join(f"{n} ({word.get(p, p)})" for
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="California Secretary of State, Election Results (unofficial and partial; counting continues)",
+        resultsSource="California Secretary of State, Election Results (unofficial results; certification due Dec. 11, 2026)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
-        reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, ballotsProcessed=unproc["processed"], ballotsRemaining=unproc["remaining"], remainingAsOf=unproc["asOf"]),
+        reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
             f"California Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's results feed, as of {UPDATED}, retrieved {RETRIEVED}. The State of California's {link('https://www.ca.gov/use/', 'Conditions of Use')} say information on its websites is, unless otherwise indicated, in the public domain.",
-            f"Counting continues: the state's {link(UNPROCESSED_URL, 'Unprocessed Ballots Report')} estimated {unproc['remaining']:,} ballots still to process statewide as of {unproc['asOf']}, beside {unproc['processed']:,} processed. Counties report final results by {unproc['countiesFinalBy']}, and the Secretary of State certifies by {unproc['certifyBy']}.",
+            f"Counties were due to report their final results by {COUNTIES_FINAL_BY}, and the Secretary of State certifies them by {CERTIFY_BY}. Until then the site marks these results unofficial.",
             f"Left out, because they aren't a Democrat against a Republican: {left_text}. There's no U.S. Senate race in California in 2026. Ballot measures, and races not on the ballot statewide, aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau; the land grid here isn't a Census Bureau product.",
@@ -157,7 +157,7 @@ out = dict(
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 print("left out:", [o for o, _ in left_out])
-print(f"OK: {len(races)} races on {COUNTIES} counties; unofficial and partial, {unproc['remaining']:,} ballots left as of {unproc['asOf']}; as of {UPDATED}, retrieved {RETRIEVED}.")
+print(f"OK: {len(races)} races on {COUNTIES} counties; unofficial, certification due {CERTIFY_BY}; as of {UPDATED}, retrieved {RETRIEVED}.")
 for r in races:
     d = next(c for c in r["candidates"] if c["party"] == "DEM"); p = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:20} {d['name']} {d['votes']:,} vs {p['name']} {p['votes']:,}; total {sum(row[3] for row in r['counties']):,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties")

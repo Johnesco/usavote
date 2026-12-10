@@ -87,6 +87,8 @@ assert all(status["C"]) or not any(status["C"]), "only some counties are marked 
 CERTIFIED = sum(1 for c in status["C"] if c)
 PRECINCTS, BALLOTS = sum(status["PY"]), sum(status["B"])
 
+settings_text = (RAW / "results" / "electionsettings.json").read_text(encoding="latin-1")
+assert '"header":"<div>Official Results</div>"' in settings_text, "the site no longer marks these results official"  # it read "Unofficial Results" until the state canvass
 stamp = re.search(r'"websiteupdatedat"\s*:\s*"([^"]+)"', (RAW / "results" / "electionsettings.json").read_text(encoding="latin-1")).group(1)
 when = datetime.strptime(stamp.removesuffix(" CST"), "%m/%d/%Y %I:%M:%S %p")
 UPDATED = f"{when:%b}. {when.day}, {when.year}, {when.hour % 12 or 12}:{when:%M} {when:%p} CST"
@@ -221,7 +223,7 @@ link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="Iowa Secretary of State, Election Results (unofficial results; state canvass pending)",
+        resultsSource="Iowa Secretary of State, Election Results (official results)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=sum(s == COMPLETE for s in status["S"]), countiesCertified=CERTIFIED,
@@ -229,7 +231,7 @@ out = dict(
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"Iowa Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's Detail TXT report, checked against its Summary CSV, as last updated {UPDATED}, retrieved {RETRIEVED}. {' and '.join(sorted(blank_write_ins))} County's write-in columns are blank in that report, so it counts here as no write-ins, as it does in the state's own totals.",
+            f"Iowa Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: official results by county from the site's Detail TXT report, checked against its Summary CSV, as last updated {UPDATED}, retrieved {RETRIEVED}. {' and '.join(sorted(blank_write_ins))} County's write-in columns are blank in that report, so it counts here as no write-ins, as it does in the state's own totals.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau. The land grid on this site is derived from those files, and it isn't a Census Bureau product or a TIGER/Line&reg; product.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html', 'Cartographic Boundary Files')}, 2017 counties, via {link('https://github.com/topojson/us-atlas', 'us-atlas')} v3.0.1 (counties-10m.json).",

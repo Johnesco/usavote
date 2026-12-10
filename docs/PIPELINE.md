@@ -27,14 +27,15 @@ Save every file at the path shown, because the scripts read from those paths. Re
 
 | What | Local path under `data/raw/` | SHA-256 (first 16) |
 |---|---|---|
-| 2026 results by county, all races ([feed](https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/countyInfo/53815)) | `sos-countyInfo-53815.json` | `9c95edda76f5bfcb` |
+| 2026 results by county, all races ([feed](https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/countyInfo/53815)) | `sos-countyInfo-53815.json` | `feb8bb6caaeea022` (saved 2026-12-08; the election-night copy of 2026-11-04, `9c95edda76f5bfcb`, is in `tx-2026-11-04/`) |
+| 2026 statewide, federal and district totals, the results site's own ([election file](https://goelect.txelections.civixapps.com/api-ivis-system/api/s3/enr/election/53815)) | `sos-election-53815.json` | `d00cbf75f0a82fe1` (saved 2026-12-08) |
 | 2024 U.S. Senate votes by precinct ([Texas Legislative Council](https://ted.capitol.texas.gov/api/Offices/510/2/vtd)) | `census-dl/tlc/sen24_vtd.json` | `03464ba753587d2e` |
 | 2024 precinct shapes, `VTDs_24PG` ([zip](https://data.capitol.texas.gov/dataset/4d8298d0-d176-4c19-b174-42837027b73e/resource/906f47e4-4e39-4156-b1bd-4969be0b2780/download/vtds_24pg.zip)) | `census-dl/tlc/vtds_24pg.zip` | `4adf61b5d97bdc7b` |
 | 2020 Census redistricting file, P.L. 94-171 ([zip](https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Texas/tx2020.pl.zip), 100 MB) | `census-dl/pl/tx2020.pl.zip` | `6fee8ca5759eb494` |
 | 2020 census block shapes, TIGER/Line ([zip](https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_48_tabblock20.zip), 746 MB) | `census-dl/tiger/tl_2020_48_tabblock20.zip` | `c0e71f4bf463c212` |
 | County shapes, us-atlas 3.0.1 ([json](https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json)); only the infographic reads this copy, the pages load it from the CDN | `us-atlas/counties-10m.json` | `145aaf5d1433352a` |
 
-The county results feed is one JSON object whose `upload` field is base64-encoded JSON. It's labeled unofficial until the state canvass, and it still matched the saved copy on 2026-11-08.
+The county results feed is one JSON object whose `upload` field is base64-encoded JSON. The election file is one JSON object whose fields (`Home`, `StateWide`, `Federal`, `Districted` and others) are each base64-encoded JSON; `Home` gives the counties and polling places reporting and a `LastUpdatedTime` with no time zone. On 2026-12-08 the results site marked the election "OFFICIAL RESULTS", and both files were saved again; that day a plain script could fetch them.
 
 **Scripted access may fail for the feed:** later on 2026-11-08 it returned a 403 to a plain script, and its results site runs a browser security check. Don't work around the block: save the feed from a browser or use the state's official files, and record the date and hash as usual.
 
@@ -52,9 +53,9 @@ curl -L -o data/raw/census-dl/pl/tx2020.pl.zip https://www2.census.gov/programs-
 
 Download the [2024 Gazetteer counties file](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip) and keep the header line plus the lines starting with `TX`. Save it as `data/raw/census-2024-gazetteer-tx-counties.txt` (255 lines; SHA-256 `4abe6f4d7f8c21bc`). Filtering the national file this way reproduces the saved copy.
 
-### 2.3 Statewide results page, as a cross-check
+### 2.3 Statewide totals, as a cross-check
 
-Save [the Secretary of State's statewide page](https://electionresults.sos.state.tx.us/results.html) as `data/raw/sos-results-statewide.html` (SHA-256 `f9aff35afa2063a6`). The saved copy says "Updated 11/04/2026 04:59 PM". This page changes over time, so the saved copy is the record.
+The build checks each candidate against the results site's own totals in the election file (2.1). Until 2026-12-08 it used [the Secretary of State's statewide page](https://electionresults.sos.state.tx.us/results.html), saved as `data/raw/sos-results-statewide.html` (SHA-256 `f9aff35afa2063a6`, "Updated 11/04/2026 04:59 PM"); on 2026-12-08 that page still showed the election-night figures, so it was dropped.
 
 ### 2.4 Earlier elections, for the history page (optional)
 
@@ -75,7 +76,7 @@ Run these in order from the repo root. Each script stops with an error if a chec
 
 | # | Command | Time | Writes | SHA-256 (first 16) |
 |---|---|---:|---|---|
-| 1 | `python scripts/build_data.py` | 1 s | `data/results-2026.json` | `7f34c02bb451acb7` |
+| 1 | `python scripts/build_data.py` | 1 s | `data/results-2026.json` | `40131002bfe60311` |
 | 2 | `python scripts/build_history.py` (needs #1) | 1 s | `data/results-history.json` | `a2188f1957d6e3b6` |
 | 3 | `python scripts/build_cities.py` | 4 s | `data/cities.json` | `f20625af55f659e7` |
 | 4 | `python scripts/build_precincts.py` | 3 min | `data/precincts.json.gz` | `32ee28870ca8fcc9` |
@@ -89,7 +90,7 @@ Run these in order from the repo root. Each script stops with an error if a chec
 What each one does, and the numbers to expect for Texas:
 
 **#1 Results.** Takes every race that's on the ballot in all 254 counties, plus U.S. House, Texas House and Texas Senate added up by county.
-- Stops unless every county's candidates add up to its total, all precincts are reporting, every county matches a Census code, and each candidate's total matches the statewide page.
+- Stops unless every county's candidates add up to its total, all precincts are reporting, every county matches a Census code, and each candidate's total matches the results site's own statewide, federal and district totals.
 - Maps only races with exactly one Democrat and one Republican. Expect 18 statewide races and 3 chambers.
 
 **#2 History.** Builds 50 races, 2008 to 2024, on 254 counties each, with the same kinds of checks.
@@ -384,24 +385,25 @@ Built 2026-11-08 and 2026-11-09, for the 2026 general election only. Each state'
 
 | State | Record | View | Precinct source | Rebuild after |
 |---|---|---|---|---|
-| Kansas | [`records/kansas.md`](records/kansas.md) | County and precinct | IKE Lab 2024 votes and shapes (CC-BY) | Nov. 16 county canvass and Dec. 1 certification deadline |
+| Kansas | [`records/kansas.md`](records/kansas.md) | County and precinct | IKE Lab 2024 votes and shapes (CC-BY) | Official statewide totals posted Dec. 1, 2026, with no county figures; checked 2026-12-08, same winners. Rebuild when county figures appear |
 | South Carolina | [`records/south-carolina.md`](records/south-carolina.md) | County and precinct | 2026 U.S. Senate votes on Census 2020 voting districts | Done: rebuilt with official results 2026-11-19 |
-| Ohio | [`records/ohio.md`](records/ohio.md) | County | None | The official canvass, about Nov. 24 |
-| Iowa | [`records/iowa.md`](records/iowa.md) | County | None | The state canvass, about Nov. 30 |
-| New Mexico | [`records/new-mexico.md`](records/new-mexico.md) | County | None | State canvassing board, Nov. 24 |
-| Idaho | [`records/idaho.md`](records/idaho.md) | County | None | Nov. 24 canvass deadline |
-| Georgia | [`records/georgia.md`](records/georgia.md) | County | None: 85.8% of Senate votes matched Census 2020 districts, under the 90% required | State certification, about Nov. 20 (from the survey, not read at a state source) |
-| South Dakota | [`records/south-dakota.md`](records/south-dakota.md) | County | None | The state canvass; date not confirmed, so check from about Nov. 17 |
-| California | [`records/california.md`](records/california.md) | County | None | Dec. 11 certification; about 3 million ballots were still to count |
-| Rhode Island | [`records/rhode-island.md`](records/rhode-island.md) | County, from towns | None | Board of Elections certification; date not looked up |
-| Vermont | [`records/vermont.md`](records/vermont.md) | County, from towns | None | State canvassing committee; date not looked up |
-| West Virginia | [`records/west-virginia.md`](records/west-virginia.md) | County | None | County canvasses and state certification; dates not looked up |
+| Ohio | [`records/ohio.md`](records/ohio.md) | County | None | Done: rebuilt 2026-12-08 from the official canvass file of Dec. 6 |
+| Iowa | [`records/iowa.md`](records/iowa.md) | County | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 24) |
+| New Mexico | [`records/new-mexico.md`](records/new-mexico.md) | County | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 24) |
+| Idaho | [`records/idaho.md`](records/idaho.md) | County | None | Rebuilt 2026-12-08 from Dec. 3 counts, which the site still calls unofficial; check again |
+| Georgia | [`records/georgia.md`](records/georgia.md) | County | None: 85.8% of Senate votes matched Census 2020 districts, under the 90% required | Done: rebuilt 2026-12-08 from the certified file of Nov. 20 |
+| South Dakota | [`records/south-dakota.md`](records/south-dakota.md) | County | None | Rebuilt 2026-12-08; the site still says unofficial and no longer shows an update time; check again |
+| California | [`records/california.md`](records/california.md) | County | None | Dec. 11 certification; rebuilt 2026-12-08 from the complete count of Dec. 3 |
+| Rhode Island | [`records/rhode-island.md`](records/rhode-island.md) | County, from towns | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 25) |
+| Vermont | [`records/vermont.md`](records/vermont.md) | County, from towns | None | Done: rebuilt 2026-12-08; the site marks them official (updated Nov. 17), votes unchanged |
+| West Virginia | [`records/west-virginia.md`](records/west-virginia.md) | County | None | Rebuilt 2026-12-08 from the last update, Nov. 17, still unofficial; check again |
 | Louisiana | [`records/louisiana.md`](records/louisiana.md) | County (parishes) | None | None: built 2026-11-19 from results the site marks official |
-| Virginia | [`records/virginia.md`](records/virginia.md) | County and independent city | None | State Board of Elections certification; date not looked up |
+| Virginia | [`records/virginia.md`](records/virginia.md) | County and independent city | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Dec. 7) |
 | Alabama | [`records/alabama.md`](records/alabama.md) | County, from precinct files | None | State Canvassing Board certification; date not looked up |
 | New Hampshire | [`records/new-hampshire.md`](records/new-hampshire.md) | County, from towns and wards | None | Recounts or clerks' amendments; the recount schedule wasn't read |
-| Connecticut | [`records/connecticut.md`](records/connecticut.md) | County, from towns | None | The state canvass; date not looked up |
+| Connecticut | [`records/connecticut.md`](records/connecticut.md) | County, from towns | None | Done: rebuilt 2026-12-08; every town's status reads official |
 | Delaware | [`records/delaware.md`](records/delaware.md) | County | None | None: built 2026-11-21 from results the site marks official |
+| New Jersey | [`records/new-jersey.md`](records/new-jersey.md) | County | None | None: built 2026-12-08 from the Division of Elections' official lists of Dec. 2 |
 
 **Census terms:** Parts 5 and 7 say no license was found for the Census files. The [TIGER/Line 2020 technical documentation](https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2020pl/TGRSHP2020PL_TechDoc_Ch1.pdf), Chapter 1, read 2026-11-09, covers this: U.S. Government works have no copyright, so "you are free to reproduce census materials as you see fit". It asks that the Census Bureau be cited, and that repackaged TIGER/Line data carry a conspicuous trademark statement on the first page of the website, which `index.html` now has.
 
