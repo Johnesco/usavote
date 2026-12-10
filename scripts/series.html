@@ -128,7 +128,7 @@ document.getElementById('copy').innerHTML = `<div class="kicker">TEXAS · U.S. S
   <h1>${s.title}</h1>${s.body.map(p => `<p>${p}</p>`).join('')}
   <div class="stat"><div class="n">${s.stat[0]}</div><div class="l">${s.stat[1]}</div></div>`;
 document.getElementById('key').innerHTML = s.key;
-document.getElementById('foot').textContent = `Results: Texas Secretary of State, election night returns (unofficial; official canvass pending), as of ${res.meta.resultsUpdated}. ` +
+document.getElementById('foot').textContent = `Results: Texas Secretary of State, ${!/unofficial/i.test(res.meta.resultsSource) ? 'official results' : 'election night returns (unofficial; official canvass pending)'}, as of ${res.meta.resultsUpdated}. ` +
   `Percentages are of all votes cast. County boundaries and land area: U.S. Census Bureau.${s.note || ''}   iamnotastone.com/usavote`;
 
 const stage = document.getElementById('stage');

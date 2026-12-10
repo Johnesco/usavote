@@ -377,7 +377,8 @@ for x0 in (LEFT_X, RIGHT_X):
 sy = MAP_Y + MAP_H + 60
 dr.line([(LEFT_X, sy - 24), (W - 120, sy - 24)], fill=(40, 46, 58), width=2)
 src = [
-    ("Results: ", "Texas Secretary of State, election night returns, U.S. Senate by county (unofficial; official canvass pending), as of "
+    ("Results: ", ("Texas Secretary of State, official results, U.S. Senate by county, as of " if "unofficial" not in res["meta"]["resultsSource"].lower()
+                 else "Texas Secretary of State, election night returns, U.S. Senate by county (unofficial; official canvass pending), as of ") +
      f"{res['meta']['resultsUpdated']}. Percentages are of all votes cast, including third-party and write-in votes."),
     ("Dot placement: ", "An estimate, not a record of any person's vote; ballots are secret and 2026 precinct results aren't out yet. Each party's 2026 "
      "county total is shared among 2024 voting districts by that party's 2024 U.S. Senate votes there (Texas Legislative Council, "
