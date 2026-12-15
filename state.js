@@ -102,7 +102,7 @@ const KANSAS = {
   rotate: [98.3, 0],
   middle: [-98.3, 38.5],
   radiusScaleAt: [-98.3, 38.5], // where dots.js measures a block's radius; the default is a spot in Texas, far outside this state's parallels
-  summary: 'The Nov. 3, 2026 general election, by county and by precinct. Results are unofficial.',
+  summary: 'The Nov. 3, 2026 general election, by county and by precinct. Official results.',
   data: {
     results: 'data/ks/results-2026.json',
     history: null,
@@ -115,17 +115,18 @@ const KANSAS = {
   flights: [],
   tour: false,
   authority: 'the Kansas Secretary of State',
-  returns: 'unofficial results',
-  unofficialUntil: "the Secretary of State posts official county figures. Its official statewide totals, posted Dec. 1, 2026, are higher, since they include provisional ballots, and name the same winner in every race shown here",
-  // The official statewide totals (Dec. 1, 2026) have no county figures, so the map keeps election night's; every race's leader there won (docs/records/kansas.md)
-  votesCounted: "the votes reported in the selected race in each county, for every candidate on the ballot. Per the Secretary of State, they don't include provisional ballots, which counties counted in their canvass, or votes for write-in candidates, so they're lower than the official totals.",
+  returns: 'official results',
+  official: true,         // the Secretary of State's "Official General Election Results", with every precinct's votes posted Dec. 11, 2026 (docs/records/kansas.md)
+  votesCounted: "the votes cast in the selected race in each county, for every candidate on the ballot, added up from the Secretary of State's precinct files. Write-in votes aren't in those files.",
+  statewideTotals: "The county figures add up to the official statewide totals, except that the state's precinct files have one more vote for the Democrat in each race but U.S. Senate.",
   otherVotes: 'third-party votes',
   twoCandidates: "Two candidates on the ballot. Write-ins aren't in these results.",
-  // The precinct votes here are for a race that isn't on these pages, so no race's precinct columns are as counted; raceId matches nothing
+  // 2026 votes on 2024 lines (scripts/ks_crosswalk.py). everyRace: the precincts file has each race's votes, so none is estimated from another's
   base: {
-    raceId: null, label: '2024 President', dem: 'Harris', rep: 'Trump',
-    asCounted: '',
-    method: `<p><b>By precinct:</b> one column for each voting precinct, on 2024 precinct lines (IKE Lab), stacked and colored like the county columns. Every column is an estimate: each party's 2026 county total is shared among the county's precincts by that party's share of its 2024 presidential vote there, so each county still adds up to its result, but a precinct's own number is not a real count. The 2024 presidential votes shown for a chosen precinct are as counted, and they match the Secretary of State's 2024 figures in every county. Precincts with fewer than 10 votes are merged into the nearest one in their county, and precincts with no 2024 votes aren't drawn. All columns share one height scale, which stays the same at every zoom.</p>`,
+    raceId: 'u-s-senate', everyRace: true, label: '2026 U.S. Senate', dem: 'Hamilton', rep: 'Marshall',
+    asCounted: '2026 votes, on 2024 precinct lines. Most are as counted in that precinct; some precincts are combined, and those marked (est.) are shared out by 2024 votes.',
+    partEstimated: 'Precincts marked (est.), in Derby and part of Overland Park, are shared out by 2024 votes, and some others are combined. The rest are as counted.',
+    method: `<p><b>By precinct:</b> one column for each voting precinct, stacked and colored like the county columns, with its official 2026 votes in the race on screen. The lines are 2024's (IKE Lab), matched to each 2026 precinct by name, because no 2026 lines were found with clear terms for reuse. Where a county has renamed, split or redrawn precincts since, the ones involved are combined into one, so its number is still a count. In Derby and part of Overland Park that would hide too much, so their votes are shared among the 2024 precincts by each party's 2024 presidential vote there, and those precincts say (est.). A precinct that kept its name may still have had small changes to its lines. The state redacts the votes of very small precincts in Johnson and Shawnee counties; they, and a few new precincts with no 2024 lines, are in the county totals but aren't drawn. The Sources below give the numbers. Precincts with fewer than 10 votes in any race are merged into the nearest one in their county, and precincts with no votes aren't drawn. All columns share one height scale, which stays the same at every zoom.</p>`,
   },
 };
 
