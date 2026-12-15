@@ -385,7 +385,7 @@ Built 2026-11-08 and 2026-11-09, for the 2026 general election only. Each state'
 
 | State | Record | View | Precinct source | Rebuild after |
 |---|---|---|---|---|
-| Kansas | [`records/kansas.md`](records/kansas.md) | County and precinct | IKE Lab 2024 votes and shapes (CC-BY) | Official statewide totals posted Dec. 1, 2026, with no county figures; checked 2026-12-08, same winners. Rebuild when county figures appear |
+| Kansas | [`records/kansas.md`](records/kansas.md) | County and precinct | 2026 votes in every race (Secretary of State) on IKE Lab's 2024 shapes (CC-BY) | Done: rebuilt 2026-12-15 with official results, by precinct; new lines if IKE Lab posts 2026's |
 | South Carolina | [`records/south-carolina.md`](records/south-carolina.md) | County and precinct | 2026 U.S. Senate votes on Census 2020 voting districts | Done: rebuilt with official results 2026-11-19 |
 | Ohio | [`records/ohio.md`](records/ohio.md) | County | None | Done: rebuilt 2026-12-08 from the official canvass file of Dec. 6 |
 | Iowa | [`records/iowa.md`](records/iowa.md) | County | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 24) |
@@ -408,7 +408,7 @@ Built 2026-11-08 and 2026-11-09, for the 2026 general election only. Each state'
 
 **Census terms:** Parts 5 and 7 say no license was found for the Census files. The [TIGER/Line 2020 technical documentation](https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2020pl/TGRSHP2020PL_TechDoc_Ch1.pdf), Chapter 1, read 2026-11-09, covers this: U.S. Government works have no copyright, so "you are free to reproduce census materials as you see fit". It asks that the Census Bureau be cited, and that repackaged TIGER/Line data carry a conspicuous trademark statement on the first page of the website, which `index.html` now has.
 
-**Results terms:** Kansas, South Carolina, Ohio and Iowa grant no license for their results, and Ohio's and South Carolina's sites carry an "All Rights Reserved" footer. The owner chose on 2026-11-08 to treat them as Texas and Oklahoma were treated: use the published results and credit the source.
+**Results terms:** Kansas, South Carolina, Ohio and Iowa grant no license for their results, and Ohio's and South Carolina's sites carry an "All Rights Reserved" footer. The owner chose on 2026-11-08 to treat them as Texas and Oklahoma were treated: use the published results and credit the source. On 2026-12-15 the owner chose the same for Kansas's official 2026 results by precinct.
 
 **North Carolina is on hold.** The [state's terms](https://www.nc.gov/disclaimer-terms-use) say "for non-commercial use" and "without alteration", which doesn't clearly cover county totals, simplified outlines or dots. Its election board hasn't been asked.
 

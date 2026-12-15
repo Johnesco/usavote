@@ -33,8 +33,10 @@ format. Each county is one unit holding all its census blocks, with its 2026 U.S
 (run scripts/build_ok_results.py first). So its dots follow where adults live, with one party mix across the county. It uses
 no precinct shapes: see docs/PIPELINE.md, Part 7. Iowa (ia) works the same way, into data/ia/: see docs/records/iowa.md.
 
-Kansas (python scripts/build_precincts.py ks) writes both files into data/ks/, Texas's way, from IKE Lab's 2024 precinct file: its
-2024 President votes and shapes. Run scripts/build_ks_results.py first. See docs/records/kansas.md.
+Kansas (python scripts/build_precincts.py ks) has 2026 votes by precinct, on IKE Lab's 2024 outlines, from
+data/raw/ks/derived/precinct-votes.json (run scripts/build_ks_results.py first; docs/records/kansas.md). It has every race's votes, not
+only the first's: "races" lists their ids, and each entry ends with [dem, rep, other, dem, rep, other, ...], one set per race.
+Writes data/ks/precincts.json.gz and data/ks/precinct-shapes.json.gz.
 
 South Carolina (python scripts/build_precincts.py sc) has precincts, like Texas, but 2026 votes on 2020 lines: Census 2020 voting
 districts, with each district's 2026 U.S. Senate votes from data/raw/sc/derived/precinct-votes.json (run scripts/build_sc_results.py
@@ -192,9 +194,8 @@ if ST == "tx":
     missing = set(sen) - {v["key"] for v in vtds}
     assert not missing, f"VTDs with votes but no shape: {sorted(missing)[:10]}"
 if ST == "ks":
-    # ---------- 2024 President by precinct and its shapes, from one file (IKE Lab), read like Texas's above ----------
-    # scripts/build_ks_results.py checks these votes against the state's; run it first. Coordinates are Kansas North state plane:
-    # Lambert conformal conic in U.S. survey feet.
+    # ---------- 2024 precinct shapes (IKE Lab), read like Texas's above, and the 2026 votes scripts/build_ks_results.py put on them ----------
+    # Coordinates are Kansas North state plane: Lambert conformal conic in U.S. survey feet.
     fips_of = {c["name"]: c["fips"] for c in json.loads((OUT_DIR / "results-2026.json").read_text(encoding="utf-8"))["counties"]}
     A, F_, FOOT = 6378137.0, 1 / 298.257222101, 0.3048006096012192
     E = math.sqrt(2 * F_ - F_ * F_)
@@ -243,11 +244,28 @@ if ST == "ks":
             area -= sum(pts[2 * k] * pts[2 * k + 3] - pts[2 * k + 2] * pts[2 * k + 1] for k in range(a, b - 1)) / 2  # outer rings run clockwise
         county = fld(i, "coname")
         vtds.append({"key": i, "fips": fips_of[county], "rings": rings, "name": fld(i, "precinct").removeprefix(county + "-"), "areaM2": abs(area) * FOOT * FOOT})
-        d, r, others = int(fld(i, "G24PREDHAR")), int(fld(i, "G24PRERTRU")), int(fld(i, "G24PRELOLI")) + int(fld(i, "G24PREIKEN"))
-        sen[i] = (county, d, r, others)
         i += 1
+    print(f"{len(vtds):,} precinct shapes")
+    # the small cities that got their own precincts since 2024 are put back with the township around them: each must be inside it
+    from ks_crosswalk import SPLIT_OFF
+    cities = {c[0]: c[1:3] for c in json.loads((OUT_DIR / "cities.json").read_text(encoding="utf-8"))["cities"]}
+    for city, township in SPLIT_OFF.values():
+        x, y = cities[city]
+        at = next(v["name"] for v in vtds if v["fips"] == fips_of["Sedgwick"] and sum(
+            (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax
+            for r in v["rings"] for (ax, ay), (bx, by) in zip(r, r[1:] + r[:1])) % 2)
+        assert at.lower().rstrip("0123456789") == township, (city, at, township)
+    # one precinct per unit, its outlines joined; an outline in no unit has no votes to draw, and keeps its own blocks
+    derived = json.loads((ROOT / "data" / "raw" / "ks" / "derived" / "precinct-votes.json").read_text(encoding="utf-8"))
+    KS_RACES, outline = derived["races"], {(v["fips"], v["name"]): v for v in vtds}
+    for u in derived["units"]:
+        parts = [outline.pop((u["fips"], name)) for name in u["outlines"]]
+        parts[0].update(name=u["name"], rings=[r for p in parts for r in p["rings"]], areaM2=sum(p["areaM2"] for p in parts), n=[x for v in u["votes"] for x in v])
+        for p in parts[1:]: p["rings"] = None
+        sen[parts[0]["key"]] = (u["fips"], *u["votes"][0])
+    vtds = [v for v in vtds if v["rings"]]
+    print(f"{len(derived['units']):,} precincts with 2026 votes; {len(outline):,} outlines without")
     tot = [sum(v[k] for v in sen.values()) for k in (1, 2, 3)]
-    print(f"{len(vtds):,} precinct shapes; 2024 President: Harris {tot[0]:,}, Trump {tot[1]:,}, others {tot[2]:,}")
 
 # ---------- census blocks: internal point, land area, adults ----------
 pl = zipfile.ZipFile(PL_ZIP)
@@ -325,15 +343,18 @@ if ST in ("tx", "ks", "sc"):
     for v in vtds:
         v["votes"] = list(sen[v["key"]][1:]) if v["key"] in sen and "blocks" in v else [0, 0, 0]
     merged = merged_votes = moved_adults = 0
+    # how many votes a precinct has; where every race is counted (Kansas), in the race with the fewest, so none shows a handful of voters
+    size = lambda v: min(sum(v["n"][i:i + 3]) for i in range(0, len(v["n"]), 3)) if "n" in v else sum(v["votes"])
     for fips, vs in by_cnty.items():
         live = [v for v in vs if sum(v["votes"]) > 0]
         assert sum(sum(v["votes"]) for v in live) >= MIN_VOTES, fips
         while True:
-            small = min(live, key=lambda v: sum(v["votes"]))
-            if sum(small["votes"]) >= MIN_VOTES: break
+            small = min(live, key=size)
+            if size(small) >= MIN_VOTES: break
             to = min((v for v in live if v is not small), key=lambda v: (v["c"][0] - small["c"][0]) ** 2 + (v["c"][1] - small["c"][1]) ** 2)
             merged += 1; merged_votes += sum(small["votes"]); moved_adults += sum(b[4] for b in small["blocks"])
             to["votes"] = [a + b for a, b in zip(to["votes"], small["votes"])]
+            if "n" in to: to["n"] = [a + b for a, b in zip(to["n"], small["n"])]
             to["blocks"] += small["blocks"]
             to["name"] += ", " + small["name"]
             to["rings"] = to["rings"] + small["rings"]
@@ -356,7 +377,7 @@ for v in vtds:
         qx, qy = round(x * Q), round(y * Q)
         flat += [qx - px, qy - py, max(1, round(math.sqrt(area / math.pi) / 10)), adults]
         px, py = qx, qy
-    counties[v["fips"]].append([d, r, o, flat, v["name"]])
+    counties[v["fips"]].append([d, r, o, flat, v["name"]] + ([v["n"]] if "n" in v else []))
     entries[v["fips"]].append(v)
 assert len(counties) == COUNTY_COUNT, len(counties)
 print(f"VTDs with votes but no adults on record (placed as one circle): {no_blocks}")
@@ -416,16 +437,18 @@ out = {
 }
 if ST == "ks":
     out["meta"] = {
-        "race": "2024 general election, President (Harris D, Trump R; others = Oliver, Kennedy), by precinct",
-        "resultsSource": "IKE Lab, Wichita State University, Precinct Result Shapefiles, 2024 General (checked against the Kansas Secretary of State's 2024 totals)",
-        "resultsUrl": "https://ike-lab.com/files/ks_2024g.zip",
+        "race": "2026 general election, statewide races (others = all other candidates), on 2024 precinct outlines; some precincts combined, and some, marked (est.), shared out by 2024 votes (docs/records/kansas.md)",
+        "resultsSource": "Kansas Secretary of State, 2026 General Election, Precinct Level Results (official results)",
+        "resultsUrl": "https://sos.ks.gov/elections/election-results.html",
         "shapesSource": "IKE Lab, ks_2024g (2024 precincts), CC-BY: https://creativecommons.org/licenses/by/4.0/",
         "shapesUrl": "https://ike-lab.com/electionresults.html",
         "blocksSource": "U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171): block internal points, land area, P3_001N",
-        "merged": f"Precincts with fewer than {MIN_VOTES} votes are merged into the nearest precinct in their county; precincts with no votes are left out",
-        "format": FORMAT,
-        "totals2024": {"dem": tot[0], "rep": tot[1], "other": tot[2]},
+        "merged": f"Precincts with fewer than {MIN_VOTES} votes in any race are merged into the nearest precinct in their county; precincts with no votes, or redacted by the state, are left out",
+        "format": FORMAT.replace("dem24, rep24, other24, blocks, name", "dem, rep, other, blocks, name, votes").replace("its VTD code or codes", "its 2026 precinct name or names") +
+                  " dem, rep, other: races[0]'s votes; votes = [dem, rep, other] for each race in races, one after the other.",
+        "totals": {"dem": tot[0], "rep": tot[1], "other": tot[2]},
     }
+    out["races"] = KS_RACES
 # gzipped (mtime 0, so a rebuild with the same data gives the same file); dots.js unzips it in the browser
 import gzip
 path = OUT_DIR / ("blocks.json.gz" if ST in ("ok", "oh", "ia", "nm", "id", "or", "ga", "sd", "ca", "ri", "vt", "wv", "la", "va", "al", "nh", "ct", "de", "nj", "wy") else "precincts.json.gz")

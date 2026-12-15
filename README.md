@@ -7,11 +7,11 @@ Other states show as not available yet; [`state.js`](state.js) holds what the pa
 
 ## States added after Texas and Oklahoma
 
-These show the Nov. 3, 2026 general election, on the same code as Texas, with each state's data in `data/<code>/`. As of 2026-12-08, most have official results; Kansas, Idaho, South Dakota, California, West Virginia, Alabama and New Hampshire are still unofficial, and each needs a rebuild once its state marks results official.
+These show the Nov. 3, 2026 general election, on the same code as Texas, with each state's data in `data/<code>/`. As of 2026-12-15, most have official results; Idaho, South Dakota, California, West Virginia, Alabama and New Hampshire are still unofficial, and each needs a rebuild once its state marks results official.
 
 | State | Pages | View | What to know |
 |---|---|---|---|
-| Kansas | [`kansas.html`](https://iamnotastone.com/usavote/kansas.html), [`kansas-voters.html`](https://iamnotastone.com/usavote/kansas-voters.html) | By county and by precinct | Precinct columns are estimates from the 2024 presidential vote on 2024 lines ([IKE Lab](https://ike-lab.com/electionresults.html), CC-BY). Provisional ballots aren't counted yet, so pages say "led". |
+| Kansas | [`kansas.html`](https://iamnotastone.com/usavote/kansas.html), [`kansas-voters.html`](https://iamnotastone.com/usavote/kansas-voters.html) | By county and by precinct | Official results. Every race's 2026 votes by precinct, on 2024 lines ([IKE Lab](https://ike-lab.com/electionresults.html), CC-BY). 5.4% of votes are in precincts combined because lines changed; 1.3% are shared out by rule, and those precincts are marked. |
 | South Carolina | [`south-carolina.html`](https://iamnotastone.com/usavote/south-carolina.html), [`south-carolina-voters.html`](https://iamnotastone.com/usavote/south-carolina-voters.html) | By county and by precinct | 2026 U.S. Senate votes placed on Census 2020 voting districts. About 3.6% of votes are shared out by rule, and those precincts are marked. |
 | Ohio | [`ohio.html`](https://iamnotastone.com/usavote/ohio.html), [`ohio-voters.html`](https://iamnotastone.com/usavote/ohio-voters.html) | By county | Official results, from the Secretary of State's official canvass. |
 | Iowa | [`iowa.html`](https://iamnotastone.com/usavote/iowa.html), [`iowa-voters.html`](https://iamnotastone.com/usavote/iowa-voters.html) | By county | All counties reporting. |
