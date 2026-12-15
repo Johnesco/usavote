@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Promo video: one frame</title>
+<!-- One frame of the 25-second promo video (how-america-votes-promo-2026.mp4) and its still, 1080x1350 (4:5):
+     Texas's columns, the flat map, the columns rising, one dot per voter, the pull back to every state that's built
+     lighting up, four more states in 3D, and the end card. Every number and name is computed from the results files.
+       ?f=0 to ?f=749   one frame of the video, 30 a second
+       ?f=still         the still: Texas's columns over the map of every state
+     scripts/build_promo.mjs serves the repo, loads this page once in headless Chrome, calls draw(f) for every frame,
+     screenshots each and joins them with ffmpeg:
+       node scripts/build_promo.mjs
+     The Texas map here is drawn in the national projection (Albers USA), not the state's own as on texas.html, so the
+     pull back to the U.S. map needs no change of shape. The dots are drawn as a density at this size, not one by one:
+     each county's votes for each party are shared among its census blocks (through its precincts in Texas, Kansas and
+     South Carolina), as on the site's Dots look. -->
+<style>
+  :root { --bg: #0e1116; --text: #eef1f6; --muted: #a8b1c0; --dim: #8a93a3; --accent: #f2c14e; --dem: #8794ff; --rep: #ff5757; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; }
+  .page { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  canvas { position: absolute; left: 0; top: 0; }
+  #dots { z-index: 0; }
+  #gl { z-index: 1; }
+  #labels { position: absolute; inset: 0; z-index: 2; }
+  .label { position: absolute; transform: translate(-50%, -112%); text-align: center; white-space: nowrap;
+    font-size: 25px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000, 0 0 3px #000, 0 0 10px #000; }
+  .label small { display: block; font-size: 20px; font-weight: 600; color: #dfe4ec; }
+  .cap { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: 44px 56px 50px;
+    background: linear-gradient(#0e1116 0%, #0e1116d9 70%, #0e111600 100%); }
+  .kicker { font-size: 26px; font-weight: 700; letter-spacing: 0.09em; color: var(--accent); }
+  h1 { font: 800 82px/1.04 "Segoe UI", sans-serif; letter-spacing: -0.015em; margin: 14px 0 16px; text-wrap: balance; }
+  .sub { font-size: 38px; line-height: 1.22; font-weight: 600; color: #d5dbe5; text-wrap: balance; }
+  .dem { color: var(--dem); } .rep { color: var(--rep); }
+  #count { position: absolute; left: 56px; right: 56px; top: 985px; z-index: 3; display: flex; gap: 56px; align-items: flex-end; }
+  #count div { font-size: 30px; font-weight: 600; color: var(--muted); }
+  #count b { display: block; font-size: 112px; line-height: 1; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  #end { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; padding: 0 56px 60px; }
+  #end h2 { font: 800 118px/1 "Segoe UI", sans-serif; letter-spacing: -0.02em; margin: 18px 0 26px; }
+  #end .how { font-size: 40px; font-weight: 600; color: #d5dbe5; line-height: 1.25; }
+  #end .url { margin: 44px 0 40px; padding: 26px 34px; border: 3px solid var(--accent); border-radius: 22px; background: #1d1a10;
+    font-size: 66px; font-weight: 800; color: var(--accent); letter-spacing: -0.01em; text-align: center; }
+  #end .list { font-size: 27px; line-height: 1.5; color: var(--muted); }
+  #end .list b { color: var(--text); }
+  footer { position: absolute; left: 56px; right: 56px; bottom: 22px; z-index: 5; }
+  footer .url { font-size: 30px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+  footer .src { font-size: 16.5px; line-height: 1.38; color: var(--dim); }
+  /* the still: the caption on top, Texas's columns, then the U.S. map with its count beside it */
+  .still #count { top: 935px; left: 590px; gap: 44px; }
+  .still #count b { font-size: 96px; }
+  .still #count div { font-size: 27px; white-space: nowrap; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "d3-geo": "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm",
+  "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+} }
+</script>
+</head>
+<body>
+<div class="page" id="page">
+  <canvas id="dots" width="1080" height="1350"></canvas>
+  <div id="labels"></div>
+  <div class="cap" id="cap"><div class="kicker" id="kicker"></div><h1 id="head"></h1><div class="sub" id="sub"></div></div>
+  <div id="count"></div>
+  <div id="end"></div>
+  <footer><div class="url" id="furl">iamnotastone.com/usavote</div><div class="src" id="src"></div></footer>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { geoAlbersUsa, geoConicEqualArea, geoCentroid, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import { STATES } from '../state.js';
+import { GEO_URL, layout, paint, winnerColor, LOSER_C, OTHER_C, H_MAX, H_FLAT, SPLIT_MIN } from '../map3d.js';
+
+const FPS = 30, FRAMES = 750, W = 1080, H = 1350; // build_promo.mjs asks for 0..FRAMES-1
+const CUTS = ['california', 'georgia', 'ohio', 'virginia']; // the states shown in 3D after the U.S. map
+// when each part starts, in seconds
+const T = { flat: 1.9, rise: 4.6, won: 6.4, drop: 8.3, dots: 9.0, zoom: 11.6, light: 13.3, cuts: 17.6, end: 22.0 };
+const CUT_LEN = (T.end - T.cuts) / CUTS.length;
+const SHIFT = 100; // seen from above, the map sits this many pixels below the middle, clear of the caption
+
+const $ = id => document.getElementById(id);
+const getJSON = url => fetch(url).then(r => r.json());
+const gz = async url => JSON.parse(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).text());
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ramp = (t, a, b) => clamp01((t - a) / (b - a));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const out3 = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const num = n => Math.round(n).toLocaleString('en-US');
+const pct = (a, b, d = 1) => (100 * a / b).toFixed(d) + '%';
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : Math.round(n / 1e3) + 'K';
+const sum = (list, f) => list.reduce((s, c) => s + f(c), 0);
+
+// ---------- shapes and the national projection ----------
+const [usC, usS] = await Promise.all([getJSON(GEO_URL), getJSON('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json')]);
+const countyFeats = feature(usC, usC.objects.counties).features;
+const stateFeats = feature(usS, usS.objects.states).features.filter(f => +f.id <= 56);
+const NAT_BOX = [[40, 310], [1040, 940]]; // where the U.S. map sits on the page
+const nat = geoAlbersUsa().fitExtent(NAT_BOX, { type: 'FeatureCollection', features: stateFeats });
+const natPath = geoPath(nat);
+const READY = new Map(STATES.map(s => [s.fips, s]));
+const shapes = stateFeats.map(f => ({ fips: String(f.id).padStart(2, '0'), path: new Path2D(natPath(f)), center: natPath.centroid(f) }));
+
+// ---------- each state's results, and its voters by census block ----------
+async function load(s) {
+  const [res, pf] = await Promise.all([getJSON('../' + s.data.results), gz('../' + s.data.precincts)]);
+  const race = res.races[0]; // the race at the top of the state's ballot here: U.S. Senate, or Governor
+  const D = race.candidates.find(c => c.party === 'DEM'), R = race.candidates.find(c => c.party === 'REP');
+  const counties = res.counties.map((c, i) => { const [dem, rep, other, total] = race.counties[i]; return { ...c, dem, rep, other, total }; });
+  const maxTotal = Math.max(...res.races.flatMap(r => r.counties.map(row => row[3]))); // one height scale for all the state's races, as on the site
+  let n = 0;
+  for (const c of counties) for (const e of pf.counties[c.fips] ?? []) n += e[3].length / 4;
+  const px = new Float32Array(n), py = new Float32Array(n), w = new Float32Array(n * 3);
+  let i = 0;
+  for (const c of counties) {
+    const list = pf.counties[c.fips]; if (!list) continue;
+    const adults = list.map(e => { let a = 0; for (let j = 3; j < e[3].length; j += 4) a += e[3][j]; return a; });
+    const A = sum(adults, a => a), sums = [0, 1, 2].map(p => sum(list, e => e[p]));
+    list.forEach((e, q) => {
+      // each party's county total, shared among the county's precincts by that party's votes in the file's race
+      const share = p => sums[p] > 0 ? e[p] / sums[p] : A > 0 ? adults[q] / A : 1 / list.length;
+      const v = [c.dem * share(0), c.rep * share(1), c.other * share(2)], b = e[3];
+      let lon = 0, lat = 0;
+      for (let j = 0; j < b.length; j += 4) {
+        lon += b[j]; lat += b[j + 1];
+        const f = adults[q] > 0 ? b[j + 3] / adults[q] : 4 / b.length, p = nat([lon / 1e4, lat / 1e4]);
+        if (!p) continue;
+        px[i] = p[0]; py[i] = p[1]; w[i * 3] = v[0] * f; w[i * 3 + 1] = v[1] * f; w[i * 3 + 2] = v[2] * f; i++;
+      }
+    });
+  }
+  const total = sum(counties, c => c.total), [Wn, Ls] = D.votes > R.votes ? [D, R] : [R, D];
+  return { s, res, race, D, R, W: Wn, L: Ls, counties, maxTotal, total, n: i, px, py, w,
+    feats: countyFeats.filter(f => String(f.id).padStart(5, '0').startsWith(s.fips)) };
+}
+const data = await Promise.all(STATES.map(load));
+const bySlug = new Map(data.map(d => [d.s.slug, d]));
+const TX = bySlug.get('texas');
+
+// ---------- the 3D county map: map3d.js's buildMap, for any state and any projection ----------
+const CORNER_MIN = 10, CORNER_FULL = 90;
+function outlineGeometry(list) {
+  const pos = [], col = [];
+  const line = (a, b, za, zb, alpha) => { pos.push(a.x, a.y, za, b.x, b.y, zb); col.push(1, 1, 1, alpha, 1, 1, 1, alpha); };
+  for (const shape of list) {
+    for (const ring of [shape.getPoints(), ...shape.holes.map(h => h.getPoints())]) {
+      const pts = ring.filter((q, i) => i === 0 || !q.equals(ring[i - 1]));
+      if (pts.length > 2 && pts[0].equals(pts.at(-1))) pts.pop();
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i + n - 1) % n], cur = pts[i], next = pts[(i + 1) % n];
+        line(cur, next, 0, 0, 1); line(cur, next, 1, 1, 1);
+        const a = cur.clone().sub(prev).normalize(), b = next.clone().sub(cur).normalize();
+        const turn = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(a.dot(b), -1, 1)));
+        if (turn < CORNER_MIN) continue;
+        line(cur, cur, 0, 1, turn >= CORNER_FULL ? 1 : ((turn - CORNER_MIN) / (CORNER_FULL - CORNER_MIN)) ** 2);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  return geo;
+}
+function build3D(d, proj) { // proj: [lon, lat] to map units, x right and y down, the state within about -500..500
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0e1116');
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-600, 900, 700); scene.add(sun);
+  const byFips = new Map(d.counties.map(c => [c.fips, c]));
+  const P = ll => { const [x, y] = proj(ll); return new THREE.Vector2(x, -y); };
+  const ringPts = ring => { const pts = ring.map(P); pts.pop(); return pts; };
+  const mapGroup = new THREE.Group(); mapGroup.rotation.x = -Math.PI / 2; scene.add(mapGroup);
+  const edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55 });
+  const pickables = [];
+  for (const f of d.feats) {
+    const c = byFips.get(String(f.id).padStart(5, '0')); if (!c || !c.total) continue;
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const list = polys.map(([outer, ...holes]) => {
+      const s = new THREE.Shape(ringPts(outer));
+      for (const h of holes) s.holes.push(new THREE.Path(ringPts(h)));
+      return s;
+    });
+    const g = new THREE.ExtrudeGeometry(list, { depth: 1, bevelEnabled: false });
+    g.computeBoundingBox();
+    const edges = outlineGeometry(list);
+    const seg = color => {
+      const m = new THREE.Mesh(g, [new THREE.MeshBasicMaterial(), new THREE.MeshLambertMaterial()]);
+      m.add(new THREE.LineSegments(edges, edgeMat));
+      m.userData = c; mapGroup.add(m); pickables.push(m);
+      if (color) paint(m, new THREE.Color(color));
+      return m;
+    };
+    const dWon = c.dem > c.rep, cen = P(geoCentroid(f));
+    Object.assign(c, { cx: cen.x, cy: cen.y, target: Math.max(H_FLAT, H_MAX * c.total / d.maxTotal),
+      fLower: (dWon ? c.rep : c.dem) / c.total, fMiddle: c.other / c.total,
+      lower: seg(dWon ? LOSER_C.rep : LOSER_C.dem), middle: seg(OTHER_C), mesh: seg() });
+    c.split = c.target >= SPLIT_MIN;
+    paint(c.mesh, new THREE.Color(winnerColor(c)));
+    layout(c, H_FLAT);
+  }
+  const drawn = d.counties.filter(c => c.mesh);
+  return { scene, mapGroup, pickables, drawn, bySize: [...drawn].sort((a, b) => a.total - b.total) };
+}
+
+// Texas, in the national projection: its middle at the origin, its longer side 1,000 map units
+const txBounds = natPath.bounds({ type: 'FeatureCollection', features: TX.feats });
+const TXC = [(txBounds[0][0] + txBounds[1][0]) / 2, (txBounds[0][1] + txBounds[1][1]) / 2];
+const TXU = 1000 / Math.max(txBounds[1][0] - txBounds[0][0], txBounds[1][1] - txBounds[0][1]); // map units per national pixel
+TX.map = build3D(TX, ll => { const p = nat(ll); return [(p[0] - TXC[0]) * TXU, (p[1] - TXC[1]) * TXU]; });
+for (const slug of CUTS) {
+  const d = bySlug.get(slug), fc = { type: 'FeatureCollection', features: d.feats };
+  d.map = build3D(d, geoConicEqualArea().parallels(d.s.parallels).rotate(d.s.rotate).fitExtent([[-500, -500], [500, 500]], fc));
+}
+
+const page = $('page');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.domElement.id = 'gl';
+page.insertBefore(renderer.domElement, $('labels'));
+const camera = new THREE.PerspectiveCamera(30, W / H, 10, 30000);
+const TAN = Math.tan(THREE.MathUtils.degToRad(15));
+const TX_PX = 0.86;                      // screen pixels per map unit when Texas is seen from straight above
+const D_TOP = (H / 2) / (TX_PX * TAN);   // the camera's height for that
+
+// The camera distance and the shift of the picture that put a state's raised columns inside a box on the page
+// ([left, top, right, bottom], in pixels), seen from the given angle.
+function fitView(d, { az, polar = 0.98, look = [0, 120, 20], box }) {
+  const m = d.map, pts = [], target = new THREE.Vector3(...look), v = new THREE.Vector3();
+  m.scene.updateMatrixWorld(true);
+  for (const c of m.drawn) {
+    const b = c.mesh.geometry.boundingBox;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [0, c.target]) pts.push(new THREE.Vector3(x, y, z).applyMatrix4(m.mapGroup.matrixWorld));
+  }
+  camera.clearViewOffset();
+  let dist = 3000, x0, x1, y0, y1;
+  for (let it = 0; it < 10; it++) {
+    camera.position.setFromSpherical(new THREE.Spherical(dist, polar, az)).add(target); camera.lookAt(target);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+    x0 = y0 = Infinity; x1 = y1 = -Infinity;
+    for (const p of pts) {
+      v.copy(p).project(camera);
+      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    if (it < 9) dist *= Math.max((x1 - x0) / (box[2] - box[0]), (y1 - y0) / (box[3] - box[1]));
+  }
+  return { az, polar, look, dist, sx: (box[0] + box[2]) / 2 - (x0 + x1) / 2, sy: (box[1] + box[3]) / 2 - (y0 + y1) / 2 };
+}
+
+// draw a state's columns. raise 0..1 (small counties a touch earlier), tilt 0 = from above, 1 = the angled view that `fit` framed
+function render3D(d, fit, { raise, tilt, az = fit.az, names = 0, fade = 1 }) {
+  const m = d.map, n = m.bySize.length, { look, polar } = fit;
+  m.bySize.forEach((c, i) => layout(c, H_FLAT + (c.target - H_FLAT) * ease(clamp01((raise - 0.25 * i / n) / 0.75))));
+  const target = new THREE.Vector3(look[0] * tilt, look[1] * tilt, look[2] * tilt);
+  camera.setViewOffset(W, H, -fit.sx * tilt, -lerp(SHIFT, fit.sy, tilt), W, H);
+  camera.position.setFromSpherical(new THREE.Spherical(lerp(D_TOP, fit.dist, tilt), 0.0001 + (polar - 0.0001) * tilt, az * tilt)).add(target);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  m.scene.updateMatrixWorld(true);
+  renderer.render(m.scene, camera);
+  if (!(names > 0 && fade > 0)) return;
+  // name the biggest columns, where their tops show and the names don't collide
+  const ray = new THREE.Raycaster(), v = new THREE.Vector3(), placed = [];
+  for (const c of m.bySize.slice(-10).reverse()) {
+    if (placed.length >= names) break;
+    const top = new THREE.Vector3(c.cx, c.cy, c.h).applyMatrix4(m.mapGroup.matrixWorld);
+    ray.set(camera.position, top.clone().sub(camera.position).normalize());
+    const hit = ray.intersectObjects(m.pickables, false)[0];
+    if (!hit || hit.object.userData !== c) continue;
+    v.copy(top).project(camera);
+    const name = c.name.replace(/ County$/, ''), half = Math.max(80, name.length * 7.5 + 12); // about half the name's width
+    const x = Math.min(W - half - 16, Math.max(half + 16, (v.x + 1) / 2 * W)), y = (1 - v.y) / 2 * H, box = [x - half, y - 66, x + half, y - 2];
+    if (y < 330 || placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    placed.push(box);
+    const lab = document.createElement('div'); lab.className = 'label';
+    lab.innerHTML = `${name}<small>${short(c.total)} votes</small>`;
+    lab.style.left = x + 'px'; lab.style.top = y + 'px'; lab.style.opacity = fade; $('labels').appendChild(lab);
+  }
+}
+
+// where the columns sit on the page: Texas in the video, each of the other states, and Texas in the still
+const FIT_TX = fitView(TX, { az: -0.25, look: [-10, 150, 30], box: [50, 425, 1030, 1195] });
+const FIT_CUT = CUTS.map(slug => fitView(bySlug.get(slug), { az: -0.27, polar: 0.9, look: [0, 110, 30], box: [70, 370, 1010, 1185] }));
+const FIT_STILL = fitView(TX, { az: -0.3, look: [-10, 150, 30], box: [70, 405, 1010, 880] });
+
+// ---------- the dot map ----------
+const dctx = $('dots').getContext('2d');
+const layer = new OffscreenCanvas(W, H), lctx = layer.getContext('2d'), img = lctx.createImageData(W, H);
+const acc = new Float32Array(W * H * 3);
+const DOT = [[0x6c, 0x7d, 0xff], [0xff, 0x3b, 0x3b], [0x9a, 0xa6, 0xb8]]; // Democratic, Republican, everyone else: the site's dot colors
+const GAIN = 1 / 60; // how many voters on a national-map pixel it takes to start filling it
+// view: national-map coordinates to the screen, x * k + tx. lit(d): 0..1, how far a state's dots have come up.
+// others: 0..1, how much of the other states' outlines shows. dim: 0..1, darkens everything (the end card).
+function drawDots({ k, tx, ty }, lit, { others = 1, dim = 0 } = {}) {
+  acc.fill(0);
+  for (const d of data) {
+    const a = lit(d); if (a <= 0) continue;
+    const { px, py, w, n } = d, a2 = a * a;
+    for (let i = 0, j = 0; i < n; i++, j += 3) {
+      const x = px[i] * k + tx - 0.5, y = py[i] * k + ty - 0.5, x0 = Math.floor(x), y0 = Math.floor(y);
+      if (x0 < 0 || y0 < 0 || x0 >= W - 1 || y0 >= H - 1) continue;
+      const fx = x - x0, fy = y - y0, o = (y0 * W + x0) * 3;
+      const w00 = (1 - fx) * (1 - fy) * a2, w10 = fx * (1 - fy) * a2, w01 = (1 - fx) * fy * a2, w11 = fx * fy * a2;
+      const dv = w[j], rv = w[j + 1], ov = w[j + 2], o2 = o + W * 3;
+      acc[o] += dv * w00; acc[o + 1] += rv * w00; acc[o + 2] += ov * w00;
+      acc[o + 3] += dv * w10; acc[o + 4] += rv * w10; acc[o + 5] += ov * w10;
+      acc[o2] += dv * w01; acc[o2 + 1] += rv * w01; acc[o2 + 2] += ov * w01;
+      acc[o2 + 3] += dv * w11; acc[o2 + 4] += rv * w11; acc[o2 + 5] += ov * w11;
+    }
+  }
+  // closer in, a pixel holds fewer voters, so it takes fewer to light it: the same place keeps about the same brightness
+  const g = GAIN * Math.pow(k, 1.6), px = img.data;
+  for (let p = 0, j = 0, q = 0; p < W * H; p++, j += 3, q += 4) {
+    const dv = acc[j], rv = acc[j + 1], ov = acc[j + 2], c = dv + rv + ov;
+    if (c <= 0) { px[q + 3] = 0; continue; }
+    const a = 1 - Math.exp(-Math.pow(c * g, 0.75)), glow = 0.22 * (1 - Math.exp(-c * g / 40));
+    for (let ch = 0; ch < 3; ch++) {
+      const v = (dv * DOT[0][ch] + rv * DOT[1][ch] + ov * DOT[2][ch]) / c;
+      px[q + ch] = v + (255 - v) * glow;
+    }
+    px[q + 3] = 255 * a;
+  }
+  lctx.putImageData(img, 0, 0);
+  dctx.setTransform(1, 0, 0, 1, 0, 0);
+  dctx.fillStyle = '#0e1116'; dctx.fillRect(0, 0, W, H);
+  dctx.setTransform(k, 0, 0, k, tx, ty);
+  dctx.lineWidth = 1.1 / k; dctx.lineJoin = 'round';
+  for (const sh of shapes) {
+    const d = READY.has(sh.fips) ? byFips.get(sh.fips) : null, a = d ? clamp01(lit(d) * 2) : 0;
+    if (!d && others <= 0) continue;
+    dctx.globalAlpha = d ? Math.max(others, a) : others;
+    const v = Math.round(lerp(0x1a, 0, a)); // a state turns from the gray of one not built yet to black as its dots come up
+    dctx.fillStyle = `rgb(${v},${Math.round(lerp(0x1e, 0, a))},${Math.round(lerp(0x25, 0, a))})`;
+    dctx.fill(sh.path);
+    dctx.strokeStyle = '#333a47'; dctx.stroke(sh.path);
+  }
+  dctx.globalAlpha = 1;
+  dctx.setTransform(1, 0, 0, 1, 0, 0);
+  dctx.drawImage(layer, 0, 0);
+  if (dim > 0) { dctx.fillStyle = `rgba(14,17,22,${dim})`; dctx.fillRect(0, 0, W, H); }
+}
+const byFips = new Map(data.map(d => [d.s.fips, d]));
+// Texas from above in 3D and Texas on the dot map line up: the same projection, this scale and place
+const K0 = TXU * TX_PX, VIEW0 = { k: K0, tx: W / 2 - K0 * TXC[0], ty: H / 2 + SHIFT - K0 * TXC[1] };
+const viewAt = e => { // 0: Texas close up, 1: the whole U.S. map
+  const k = Math.exp(lerp(Math.log(K0), 0, e));
+  return { k, tx: lerp(W / 2, TXC[0], e) - k * TXC[0], ty: lerp(H / 2 + SHIFT, TXC[1], e) - k * TXC[1] };
+};
+// the order the states light up in: outward from Texas
+const center = d => shapes.find(sh => sh.fips === d.s.fips).center;
+const order = [...data].sort((a, b) => Math.hypot(center(a)[0] - TXC[0], center(a)[1] - TXC[1]) - Math.hypot(center(b)[0] - TXC[0], center(b)[1] - TXC[1]));
+const LIGHT_LEN = 3.2, LIGHT_FADE = 0.45; // seconds: from the first state after Texas to the last starting, and each one's fade
+order.forEach((d, i) => { d.at = i === 0 ? -1 : T.light + LIGHT_LEN * (i - 1) / (order.length - 2); });
+const litAt = t => d => d === TX ? 1 : ramp(t, d.at, d.at + LIGHT_FADE);
+
+// ---------- the words: every number is computed here from the results files ----------
+const N = STATES.length, ALL = sum(data, d => d.total);
+const cls = c => c.party === 'DEM' ? 'dem' : 'rep', tag = c => c.party === 'DEM' ? 'D' : 'R';
+const who = c => `<span class="${cls(c)}">${c.last} (${tag(c)})</span>`;
+const txRWon = TX.counties.filter(c => c.rep >= c.dem), txLandR = txRWon.length * 2 > TX.counties.length;
+const [landW, landCount] = txLandR ? [TX.R, txRWon] : [TX.D, TX.counties.filter(c => c.dem > c.rep)];
+const big = [...TX.counties].sort((a, b) => b.total - a.total);
+let half = 0, run = 0; while (run < TX.total / 2) run += big[half++].total; // the biggest counties that cast half the votes
+const OFFICES = { 'u-s-senate': 'U.S. Senate', governor: 'Governor' };
+const office = d => OFFICES[d.race.id] ?? d.race.label ?? d.race.office;
+const official = STATES.filter(s => s.official).length;
+$('src').innerHTML = `2026 general election. Results are official in ${official} states and unofficial in ${N - official}. Dot placement is an estimate, not anyone's real vote.
+  Sources: state election offices; MIT Election Data and Science Lab (Wyoming); U.S. Census Bureau; Texas Legislative Council (CC BY);
+  IKE Lab, Wichita State University (CC BY 4.0); us-atlas. Redrawn and simplified here. Every source: iamnotastone.com/usavote`;
+const KICK = `2026 ELECTION · ${N} STATES`;
+const CAPS = [
+  { t: 0, head: `Land doesn’t vote.`, sub: `Texas, 2026 ${office(TX)}. Every county raised by the votes cast there.` },
+  { t: T.flat, head: `The usual map looks ${landW.party === 'REP' ? 'red' : 'blue'}.`, sub: `${who(landW)} won ${landCount.length} of ${TX.counties.length} Texas counties.` },
+  { t: T.rise, head: `Now raise each county by its votes.`, sub: `Column height = votes cast.` },
+  { t: T.won, head: `${who(TX.W)} won, ${pct(TX.W.votes, TX.total)} to ${pct(TX.L.votes, TX.total)}.`, sub: `${half} of ${TX.counties.length} counties cast half the votes.` },
+  { t: T.drop + 0.5, head: `Or draw one dot per voter.`, sub: `${num(TX.total)} dots, placed where people live.` },
+  { t: T.zoom, head: `Now do it for ${N} states.`, sub: `Every one of them, county by county.` },
+  ...CUTS.map((slug, i) => { const d = bySlug.get(slug); return { t: T.cuts + i * CUT_LEN, cut: true, kicker: `EVERY STATE: FLAT, 3D OR DOTS`,
+    head: d.s.name, sub: `${office(d)}: ${who(d.W)} ${pct(d.W.votes, d.total)}` }; }),
+  { t: T.end, none: true },
+];
+$('end').innerHTML = `<div class="kicker">HOW AMERICA VOTES · 2026</div><h2>Find your state.</h2>
+  <div class="how">Flat, 3D or one dot per voter.<br>Every county, every race, free.</div>
+  <div class="url">iamnotastone.com/usavote</div>
+  <div class="list"><b>${N} states so far:</b> ${STATES.map(s => s.name).sort().join(' · ')}</div>`;
+
+function caption(t) {
+  const i = CAPS.findLastIndex(c => t >= c.t), c = CAPS[i], next = CAPS[i + 1]?.t ?? Infinity;
+  if (c.none) { $('cap').style.opacity = 0; return; }
+  const F = c.cut ? 0.1 : 0.22; // the 3D cuts change fast
+  $('cap').style.opacity = Math.min(i === 0 ? 1 : ramp(t, c.t, c.t + F), ramp(next - t, 0, F));
+  $('kicker').textContent = c.kicker ?? KICK; $('head').innerHTML = c.head; $('sub').innerHTML = c.sub;
+}
+function counter(states, votes, alpha) {
+  $('count').style.opacity = alpha;
+  if (alpha > 0) $('count').innerHTML = `<div><b>${states}</b>${states === 1 ? 'state' : 'states'}</div><div><b>${num(votes)}</b>votes mapped</div>`;
+}
+
+// ---------- one frame ----------
+function frame(f) {
+  const t = f / FPS, gl = renderer.domElement;
+  $('labels').innerHTML = '';
+  page.classList.remove('still');
+  $('end').style.opacity = 0; $('furl').style.opacity = 1;
+  caption(t);
+  if (t < T.dots + 0.9) { // Texas in 3D: columns, down to the flat map, up again, and down into the dots
+    const up = t < T.rise ? 1 - ease(ramp(t, T.flat, T.flat + 1.0)) : t < T.drop ? ramp(t, T.rise + 0.25, T.rise + 1.7) : 1 - ease(ramp(t, T.drop, T.drop + 0.6));
+    const tilt = t < T.rise ? 1 - ease(ramp(t, T.flat, T.flat + 1.1)) : t < T.drop ? ease(ramp(t, T.rise, T.rise + 1.1)) : 1 - ease(ramp(t, T.drop, T.drop + 0.75));
+    const drift = t < T.rise ? 0.05 * t : 0.045 * (t - T.rise - 1.1); // a slow turn while the columns stand
+    const fade = t < T.rise ? 1 - ramp(t, T.flat - 0.15, T.flat + 0.1) : ramp(t, T.rise + 1.6, T.rise + 2.0) * (1 - ramp(t, T.drop - 0.15, T.drop + 0.05));
+    render3D(TX, FIT_TX, { raise: up, tilt, az: -0.3 + drift, names: 4, fade });
+  }
+  gl.style.opacity = t < T.cuts ? 1 - ramp(t, T.dots, T.dots + 0.8) : t < T.end ? 1 : 0;
+  counter(0, 0, 0);
+  if (t >= T.dots && t < T.cuts) { // the dot map: Texas close up, back to the U.S., the states lighting up
+    const e = ease(ramp(t, T.zoom, T.zoom + 1.6)), lit = litAt(t);
+    drawDots(viewAt(e), lit, { others: ramp(e, 0.05, 0.5) });
+    const on = order.filter(d => t >= d.at);
+    counter(on.length, sum(order, d => d.total * out3(lit(d))), ramp(t, T.zoom + 1.2, T.zoom + 1.6));
+  } else if (t >= T.cuts && t < T.end) { // four more states in 3D
+    const i = Math.min(CUTS.length - 1, Math.floor((t - T.cuts) / CUT_LEN)), p = (t - T.cuts - i * CUT_LEN) / CUT_LEN;
+    render3D(bySlug.get(CUTS[i]), FIT_CUT[i], { raise: 0.2 + 0.8 * out3(ramp(p, 0, 0.45)), tilt: 1, az: -0.42 + 0.3 * p, names: 2, fade: ramp(p, 0.35, 0.5) });
+  } else if (t >= T.end) { // the end card over the dimmed U.S. map
+    drawDots(viewAt(1), () => 1, { dim: 0.68 });
+    $('end').style.opacity = ramp(t, T.end, T.end + 0.25);
+    $('furl').style.opacity = 0;
+  }
+}
+
+// the still: the caption, Texas's columns, then the U.S. dot map with its count
+function still() {
+  $('labels').innerHTML = '';
+  page.classList.add('still');
+  $('end').style.opacity = 0; $('cap').style.opacity = 1; $('furl').style.opacity = 1;
+  $('kicker').textContent = KICK; $('head').innerHTML = CAPS[0].head;
+  $('sub').innerHTML = `${who(TX.W)} won Texas, ${pct(TX.W.votes, TX.total)} to ${pct(TX.L.votes, TX.total)}. The flat map shows ${landW.party === 'REP' ? 'red' : 'blue'}.`;
+  const k = 0.48, view = { k, tx: 56 - k * NAT_BOX[0][0], ty: 895 - k * NAT_BOX[0][1] };
+  drawDots(view, () => 1);
+  // the columns go on top, with the bottom of their picture cut away to show the dot map
+  render3D(TX, FIT_STILL, { raise: 1, tilt: 1, names: 4, fade: 1 });
+  const gl = renderer.domElement;
+  gl.style.opacity = 1;
+  gl.style.clipPath = 'inset(0 0 455px 0)';
+  $('count').style.opacity = 1;
+  $('count').innerHTML = `<div><b>${N}</b>states</div><div><b>${(ALL / 1e6).toFixed(1)}M</b>votes mapped</div>`;
+}
+
+const draw = async f => {
+  renderer.domElement.style.clipPath = '';
+  f === 'still' ? still() : frame(+f);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); // let the page paint before the screenshot
+};
+window.draw = draw; window.FRAMES = FRAMES; window.FPS = FPS;
+const asked = new URLSearchParams(location.search).get('f');
+await draw(asked === 'still' ? 'still' : +(asked || 0));
+document.body.classList.add('ready');
+</script>
+</body>
+</html>
