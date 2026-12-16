@@ -390,21 +390,26 @@ Built 2026-11-08 and 2026-11-09, for the 2026 general election only. Each state'
 | Ohio | [`records/ohio.md`](records/ohio.md) | County | None | Done: rebuilt 2026-12-08 from the official canvass file of Dec. 6 |
 | Iowa | [`records/iowa.md`](records/iowa.md) | County | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 24) |
 | New Mexico | [`records/new-mexico.md`](records/new-mexico.md) | County | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 24) |
-| Idaho | [`records/idaho.md`](records/idaho.md) | County | None | Rebuilt 2026-12-08 from Dec. 3 counts, which the site still calls unofficial; check again |
+| Idaho | [`records/idaho.md`](records/idaho.md) | County | None | Rebuilt 2026-12-08 from Dec. 3 counts; on 2026-12-15 the site's file was the same and still unofficial; check again |
 | Georgia | [`records/georgia.md`](records/georgia.md) | County | None: 85.8% of Senate votes matched Census 2020 districts, under the 90% required | Done: rebuilt 2026-12-08 from the certified file of Nov. 20 |
-| South Dakota | [`records/south-dakota.md`](records/south-dakota.md) | County | None | Rebuilt 2026-12-08; the site still says unofficial and no longer shows an update time; check again |
-| California | [`records/california.md`](records/california.md) | County | None | Dec. 11 certification; rebuilt 2026-12-08 from the complete count of Dec. 3 |
+| South Dakota | [`records/south-dakota.md`](records/south-dakota.md) | County | None | Done: certified Nov. 10; every county checked against the signed canvass 2026-12-15, votes unchanged |
+| California | [`records/california.md`](records/california.md) | County | None | Done: rebuilt 2026-12-15 from the certified Statement of Vote of Dec. 11 |
 | Rhode Island | [`records/rhode-island.md`](records/rhode-island.md) | County, from towns | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Nov. 25) |
 | Vermont | [`records/vermont.md`](records/vermont.md) | County, from towns | None | Done: rebuilt 2026-12-08; the site marks them official (updated Nov. 17), votes unchanged |
-| West Virginia | [`records/west-virginia.md`](records/west-virginia.md) | County | None | Rebuilt 2026-12-08 from the last update, Nov. 17, still unofficial; check again |
+| West Virginia | [`records/west-virginia.md`](records/west-virginia.md) | County | None | Done: the site marks them official (updated Dec. 14); checked 2026-12-15, votes unchanged |
 | Louisiana | [`records/louisiana.md`](records/louisiana.md) | County (parishes) | None | None: built 2026-11-19 from results the site marks official |
 | Virginia | [`records/virginia.md`](records/virginia.md) | County and independent city | None | Done: rebuilt 2026-12-08 with results the site marks official (updated Dec. 7) |
-| Alabama | [`records/alabama.md`](records/alabama.md) | County, from precinct files | None | State Canvassing Board certification; date not looked up |
-| New Hampshire | [`records/new-hampshire.md`](records/new-hampshire.md) | County, from towns and wards | None | Recounts or clerks' amendments; the recount schedule wasn't read |
+| Alabama | [`records/alabama.md`](records/alabama.md) | County, from precinct files | None | State Canvassing Board certification; no 2026 canvass file posted as of 2026-12-15; check again |
+| New Hampshire | [`records/new-hampshire.md`](records/new-hampshire.md) | County, from towns and wards | None | Rebuilt 2026-12-15 with the Governor files corrected Dec. 10; not marked official; check again |
 | Connecticut | [`records/connecticut.md`](records/connecticut.md) | County, from towns | None | Done: rebuilt 2026-12-08; every town's status reads official |
 | Delaware | [`records/delaware.md`](records/delaware.md) | County | None | None: built 2026-11-21 from results the site marks official |
 | New Jersey | [`records/new-jersey.md`](records/new-jersey.md) | County | None | None: built 2026-12-08 from the Division of Elections' official lists of Dec. 2 |
 | Wyoming | [`records/wyoming.md`](records/wyoming.md) | County, from precincts | None: 29% of votes matched Census 2020 voting districts, under the 90% required | None: built 2026-12-10 from MEDSL's CC0 copy of the official results, added Dec. 1 |
+
+**Audit, 2026-12-15.** Every built state was checked against its source. California was rebuilt from its certified results, and New Hampshire with a corrected Governor count. South Dakota and West Virginia are now official, with no votes changed. Idaho's and Alabama's files were unchanged and still unofficial. Nothing had changed for the other states; for Oklahoma, only its status was checked, not every race. Wyoming's file has the same MD5 in MEDSL's release 8.0 (Dec. 11), which adds New Mexico's 2026 votes by precinct. Among the states not built:
+
+- **Maine, New York, Maryland and Illinois** have posted official results. Their terms don't grant reuse, so the owner chose on 2026-12-15 not to publish anything built from them.
+- **Missouri's** site refused the request, so it wasn't checked. Kentucky, Mississippi and North Carolina weren't checked either.
 
 **Census terms:** Parts 5 and 7 say no license was found for the Census files. The [TIGER/Line 2020 technical documentation](https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2020pl/TGRSHP2020PL_TechDoc_Ch1.pdf), Chapter 1, read 2026-11-09, covers this: U.S. Government works have no copyright, so "you are free to reproduce census materials as you see fit". It asks that the Census Bureau be cited, and that repackaged TIGER/Line data carry a conspicuous trademark statement on the first page of the website, which `index.html` now has.
 

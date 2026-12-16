@@ -7,7 +7,7 @@ Source: data/raw/wv/results/senate-extract.json (not committed), the race's coun
 files, because the site returns 403 to plain scripts; its note says how. Land area and county codes: the 2020 Census redistricting
 file's county records (data/raw/wv/census/wv2020.pl.zip).
 
-Stops unless: all 55 counties are there once and match the Census names; each county's candidates add up to its total; the counties
+Stops unless: the page marked the results official; all 55 counties are there once and match the Census names; each county's candidates add up to its total; the counties
 add up to the statewide row, candidate by candidate; every precinct has reported; and there's exactly one Democrat and one Republican.
 
 Run:  python scripts/build_wv_results.py
@@ -41,6 +41,7 @@ assert len(counties) == COUNTIES
 index = {c["name"]: i for i, c in enumerate(counties)}
 
 x = json.loads((RAW / "results" / "senate-extract.json").read_text(encoding="utf-8"))
+assert x["status"] == "Official Results"
 assert x["contest"] == "U.S. SENATOR" and x["precincts"][0] == x["precincts"][1], x["precincts"]
 parties = [PARTY[p] for _, p in x["candidates"]]
 assert parties.count("DEM") == 1 and parties.count("REP") == 1
@@ -63,19 +64,19 @@ assert all(r[3] >= 10 for r in table)
 cs = sorted((dict(name=title(n), last=title(n).split()[-1], party=PARTY[p], incumbent=(n == "SHELLEY MOORE CAPITO"), votes=v)
              for (n, p), v in zip(x["candidates"], sums)), key=lambda c: -c["votes"])
 link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
-UPDATED = "Nov. 17, 2026, 9:30 AM ET"  # the page's "Last updated", as read 2026-12-08
-RETRIEVED = "2026-12-08"  # read again in Chrome; the first reading was 2026-11-09
+UPDATED = "Dec. 14, 2026, 3:47 PM ET"  # the page's "Last updated", as read 2026-12-15
+RETRIEVED = "2026-12-15"  # read again in Chrome; the first reading was 2026-11-09
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="West Virginia Secretary of State, Election Night Reporting (unofficial)",
+        resultsSource="West Virginia Secretary of State, Election Night Reporting (official results)",
         resultsUrl=SITE_URL,
         resultsUpdated=UPDATED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, precincts=x["precincts"][1], precinctsReporting=x["precincts"][0], ballotsCast=x["ballotsCast"], registered=x["registered"]),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"West Virginia Secretary of State, {link(SITE_URL, 'Election Night Reporting')}, Nov. 3, 2026 general election: unofficial results by county, as of {UPDATED}, retrieved {RETRIEVED}, with all {x['precincts'][1]:,} precincts reporting. The figures were read from the results site's own data files in a browser.",
+            f"West Virginia Secretary of State, {link(SITE_URL, 'Election Night Reporting')}, Nov. 3, 2026 general election: official results by county, as of {UPDATED}, retrieved {RETRIEVED}, with all {x['precincts'][1]:,} precincts reporting. The figures were read from the results site's own data files in a browser.",
             "Only U.S. Senate is here: it's the one contest between candidates on the ballot statewide. U.S. House has two districts. Constitutional amendments, and district and county races, aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau; the land grid here isn't a Census Bureau product.",

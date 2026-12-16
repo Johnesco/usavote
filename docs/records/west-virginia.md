@@ -1,5 +1,13 @@
 # West Virginia: the record
 
+## Rebuilt 2026-12-15
+
+**Official.** The results site now reads "Official Results", last updated Dec. 14, 2026, 3:47:02 PM (version 387804; `json/ALL.json` Last-Modified Dec. 14, 2026, 21:46:13 GMT), 465,425 ballots cast. Read in Chrome, since the site refuses scripts.
+- All 55 county rows and the statewide row for U.S. Senate are the same as those read Dec. 8, so no votes changed: Capito 266,772, Anderson 173,656, Wilson 17,183.
+- `senate-extract.json` now has the new status and date (SHA-256 `ddb57eb5a44d0a8d`); the earlier copy is in `2026-12-08/`. The build stops unless the status is official.
+- Precincts (1,642) and registered voters are still as read Dec. 8.
+- `results-2026.json` `f2e364ef0582d112`, `blocks.json.gz` `f6cebed71a862834` (only its source line changed). `state.js` sets `official: true`.
+
 ## Rebuilt 2026-12-08
 
 **Rebuilt 2026-12-08, still unofficial.** Version 387101 of the results site (`json/ALL.json` Last-Modified Nov. 16, 2026, 23:08:43 GMT; page "Unofficial Results", last updated Nov. 17, 2026, 9:30:41 AM; 465,425 ballots; 1,642 of 1,642 precincts), read in Chrome into `data/raw/wv/results/senate-extract.json` (SHA-256 `5ed8677c10b00b65`); the earlier copy is in `2026-11-09/`.
