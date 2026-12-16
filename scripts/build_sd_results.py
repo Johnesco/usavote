@@ -10,7 +10,11 @@ Land area and county codes: the 2020 Census redistricting file's county records 
 Maps every contest with exactly one Democrat and one Republican. Everyone else in those contests counts as "other". U.S. Senate has no
 Democrat, so it isn't mapped, and Governor is South Dakota's first race; the script stops if that changes, and lists what it left out.
 
-Stops unless: the state still calls the results unofficial; all 671 precincts are fully reported; all 66 counties are in every mapped race
+Certified by the State Board of Canvassers on Nov. 10, 2026. Its signed canvass (data/raw/sd/canvass/, a scan with no text) has every
+county's votes in these races; all of them were compared with these files on 2026-12-15 and matched. CANVASS below holds its statewide
+totals, so a later change to the files stops the build. The results site itself still says "Unofficial Results".
+
+Stops unless: the files' totals are the certified ones; all 671 precincts are fully reported; all 66 counties are in every mapped race
 and match the Census's names; each candidate's counties add up to the export's totals, the media file and the results page.
 
 Run:  python scripts/build_sd_results.py
@@ -35,6 +39,15 @@ PRECINCTS = 671
 BALLOTS_EXPECTED = 310_298  # in the pages' header; the script stops if the state's figure changes, so these notes get read again
 PROVISIONAL_EXPECTED = 91
 CT = timezone(timedelta(hours=-6))
+CANVASS_URL = "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf"
+CERTIFIED = "Nov. 10, 2026"
+# the canvass's statewide totals, read from the scan: Republican, Democrat, and the Libertarian for Secretary of State
+CANVASS = {
+    "governor": dict(REP=193_335, DEM=111_161), "u-s-house": dict(REP=195_589, DEM=109_997),
+    "secretary-of-state": dict(REP=172_366, DEM=106_561, L=16_261), "auditor": dict(REP=182_695, DEM=109_392),
+    "treasurer": dict(REP=182_363, DEM=109_756), "school-public-lands": dict(REP=179_746, DEM=111_022),
+    "public-utilities": dict(REP=174_568, DEM=115_225),
+}
 
 # the export's contest name: (our id, label, menu group). Governor first: it's the race this state opens on (STATE.defaultRace).
 RACES = {
@@ -81,7 +94,7 @@ index = {c["name"]: i for i, c in enumerate(counties)}
 
 # ---------- is everyone in? ----------
 home = page_text("home.html")
-assert "Unofficial Results" in home, "the state no longer calls results unofficial: change the pages' wording"
+SITE_SAYS_UNOFFICIAL = "Unofficial Results" in home  # still so on 2026-12-15, after certification; Sources says so
 saved_at = datetime.fromisoformat(json.loads((RAW / "results" / "SAVED.json").read_text(encoding="utf-8"))["savedAt"]).astimezone(CT)
 RETRIEVED = saved_at.date().isoformat()
 m = re.search(r"Results last updated: (\d+)/(\d+)/(\d{4}) (\d+):(\d\d) (AM|PM) CT", home)
@@ -181,6 +194,7 @@ assert senate and "DEM" not in {p for _, p, _ in senate}, "U.S. Senate now has a
 for row in races[0]["counties"]:
     assert row[3] >= 10, "a county with under 10 Governor votes"
 for r in races:
+    assert {c["party"]: c["votes"] for c in r["candidates"]} == CANVASS[r["id"]], (r["id"], "totals differ from the certified canvass")
     assert sum(row[3] for row in r["counties"]) <= BALLOTS, (r["id"], "more votes than ballots")
 
 link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
@@ -191,15 +205,15 @@ questions = [o.split(":")[0] for o, v in left_out if v is None]
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="South Dakota Secretary of State, Election Results (unofficial results; canvass pending)",
+        resultsSource="South Dakota Secretary of State, Election Results, certified by the State Board of Canvassers Nov. 10, 2026 (official results)",
         resultsUrl=SITE_URL,
-        resultsUpdated=UPDATED, retrieved=RETRIEVED,
+        resultsUpdated=CERTIFIED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES, precincts=PRECINCTS, precinctsReporting=PRECINCTS, ballotsCast=BALLOTS, registered=REGISTERED, provisionalCast=PROVISIONAL_EXPECTED),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"South Dakota Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's Statewide Export, checked against its media file and results page, as of {UPDATED}, retrieved {RETRIEVED}.{' The site no longer shows when its results were last updated, so the time given is when they were saved.' if NO_STAMP else ''} The state offers its information for \"personal or informational use\" and makes no warranty that it is free of others' claims.",
-            f"The site lists {PROVISIONAL_EXPECTED} provisional ballots cast statewide. They are counted, if accepted, just before the county canvass, so they may not be in these totals.",
+            f"South Dakota Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: results by county from the site's Statewide Export, retrieved {RETRIEVED}. They match, county by county, the {link(CANVASS_URL, 'State Board of Canvassers’ signed canvass')} of {CERTIFIED}, retrieved 2026-12-15.{' The results site itself still labels them unofficial.' if SITE_SAYS_UNOFFICIAL else ''} The state offers its information for \"personal or informational use\" and makes no warranty that it is free of others' claims.",
+            f"The site lists {PROVISIONAL_EXPECTED} provisional ballots cast statewide. They are counted, if accepted, just before the county canvass, so before these totals were certified.",
             f"Left out: U.S. Senate, because no Democrat was on the ballot: {senate_text}. It can't be shown as a Democrat against a Republican. {' and '.join(one_party)} had one candidate. Also left out, as questions rather than contests between candidates: {', '.join(questions)}. Races not on the ballot statewide aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau; the land grid here isn't a Census Bureau product.",
@@ -213,7 +227,7 @@ out = dict(
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 print("left out:", [o.split(":")[0] for o, _ in left_out])
-print(f"OK: {len(races)} races; {COUNTIES} counties, {PRECINCTS} precincts, all reporting; unofficial; {BALLOTS:,} ballots; {REGISTERED:,} registered; as of {UPDATED}, retrieved {RETRIEVED}.")
+print(f"OK: {len(races)} races; {COUNTIES} counties, {PRECINCTS} precincts, all reporting; certified {CERTIFIED}; {BALLOTS:,} ballots; {REGISTERED:,} registered; as of {UPDATED}, retrieved {RETRIEVED}.")
 for r in races:
     d = next(c for c in r["candidates"] if c["party"] == "DEM"); p = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:20} {d['name']} {d['votes']:,} vs {p['name']} {p['votes']:,}; total {sum(row[3] for row in r['counties']):,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties")

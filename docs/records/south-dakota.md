@@ -1,5 +1,15 @@
 # South Dakota: the record
 
+## Rebuilt 2026-12-15
+
+**Certified Nov. 10, 2026.** The State Board of Canvassers' [signed canvass](https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf) is posted on the Secretary of State's site (`data/raw/sd/canvass/`, SHA-256 `9406805cb88883ce`, 22 pages, a scan with no text). Its certificate was sworn and filed on Nov. 10, 2026.
+- **Every county's votes match ours**, in all 7 mapped races: 462 county rows. 446 were matched by text recognition of the scan, and the other 16 by eye. So no votes changed.
+- `build_sd_results.py` holds the canvass's statewide totals and stops if the files differ from them.
+- The results site still says "Unofficial Results". The pages say official, since the canvass is, and Sources mentions the site's label.
+- The note on provisional ballots was dropped from Method: accepted ones are counted before the county canvass, so before certification.
+- `results-2026.json` `15c6964fb23a473f`, `blocks.json.gz` `725efb86bc0cf8cd` (only its source line changed). `state.js` sets `official: true`.
+- This section supersedes the status, canvass dates and gaps below.
+
 ## Rebuilt 2026-12-08
 
 **Rebuilt 2026-12-08, still unofficial.** `sd_results_save.py` saved the files at 2026-12-08T23:37:19Z; the earlier ones are in `results/2026-11-09/`. The site still says "Unofficial Results", and its "last updated" line is now empty on every page, so the build uses the save time (Dec. 8, 2026, 5:37 PM CT) and the sources say so. One more Republican vote in Moody County in each race (one more Democratic vote for Public Utilities Commissioner); no county changed hands.

@@ -1,5 +1,15 @@
 # California: the record
 
+## Rebuilt 2026-12-15
+
+**Certified.** The Secretary of State's [Statement of Vote](https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/general-election-november-3-2026/statement-vote) is posted, with a certificate dated Dec. 11, 2026. `build_ca_results.py` now reads its Excel files instead of the results site's feed, so `ca_results_save.py` is no longer part of the build.
+- Only Yolo County changed from the Dec. 3 count: 2 more votes for the Democrat in each of the 6 races. Governor: Becerra 8,746,867, Hilton 4,574,419, 13,321,286 in all. No county changed hands.
+- Saved with plain `curl` from `https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/` into `data/raw/ca/sov/` (SHA-256, first 16): `20-gov.xlsx` `3ef527fe6c2115e3`, `23-lt-gov.xlsx` `7b14536b97fa3650`, `26-sos.xlsx` `76a86ddb4f6145c6`, `29-sco.xlsx` `e523a1ae838414e2`, `32-treasurer.xlsx` `47fc230c404b1d89`, `35-ag.xlsx` `0f48205669e129f4`, `06-sov-summary.xlsx` `817eddf05ad8f87b`, `19-sov-certificate.pdf` `b56edd8ce85689e9`. Also saved, not read by the build: `01-about-the-sov.pdf`, `38-ic.xlsx`, `43-us-rep.xlsx`, `77-spi.xlsx`.
+- Checks that stop the build: 58 counties, each once, matching the Census names; candidates and parties the same as the summary's; counties adding up to both files' totals.
+- `results-2026.json` `d38b38ae8fa9ed6e`, `blocks.json.gz` `140b4440da4c4616`. `state.js` sets `official: true`.
+- The terms read 2026-11-09 (below) were not read again. These files are the same office's, from its own site.
+- This section supersedes the status, counts and hashes below.
+
 ## Rebuilt 2026-12-08
 
 **Rebuilt 2026-12-08, still unofficial.** `ca_results_save.py` saved 474 files at 2026-12-08T23:46:34Z; every race's report time is Dec. 3, 2026, 5:07 PM, with 100% of 23,860 precincts. Counties were due to report final results by Dec. 4, and the Secretary of State certifies by Dec. 11. The Unprocessed Ballots Report now answers scripts with a bot check, so it wasn't saved again, and the build no longer reads it: the pages no longer give ballots left to count, and no longer say "led". The save script now skips its own dated backup folders.

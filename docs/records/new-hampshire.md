@@ -1,5 +1,14 @@
 # New Hampshire: the record
 
+## Rebuilt 2026-12-15
+
+**A correction to Governor.** Two files changed on Dec. 10, 2026: the Governor summary and Governor for Rockingham County. Portsmouth Ward 2's votes for Cinde Warmington went from 905 to 1,905. That fits the ward's other races: it had 2,721 votes for U.S. Senate, 2,710 for U.S. House, and now 2,683 for Governor, up from 1,683.
+- Governor: Ayotte 324,734, Warmington 297,834 (was 296,834), Villee 9,630, write-ins 745. Ayotte still carried 6 of 10 counties. U.S. Senate and U.S. House are unchanged.
+- The other 22 files' server dates are older than our Nov. 20 copies, so they weren't saved again.
+- Saved through Chrome: `2026-ge-governor-summary.xlsx` `ea8f2a227152dbf2`, `2026-ge-governor-rockingham.xlsx` `a64f51c8ea62c0d0`; the earlier copies are in `results/2026-11-20/`.
+- **Still not marked official.** The page no longer has the note that tallies may change if clerks submit amendments, and no recount schedule was found on it, but nothing on it calls the results official.
+- `results-2026.json` `99bdde1f6c954afa`; `blocks.json.gz` unchanged `dcde972f151a8a51`.
+
 Built 2026-11-20, for the 2026 general election only, and **county-only**: bar view by county and dot view, with no By precinct or By district view. This has the shape of `docs/PIPELINE.md`, Part 7.
 
 **Towns and wards added up by county.** New Hampshire reports by town, and by ward in its cities: 320 in all. The Secretary of State's file for each county lists its towns and wards with a TOTALS row, and its summary lists the counties; the build adds up the towns and checks both.

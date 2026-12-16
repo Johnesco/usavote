@@ -2,55 +2,51 @@
 (docs/PIPELINE.md, Part 6; record in docs/records/california.md).
 
 Sources, under data/raw/ca/ (not committed):
-  results/<race>/<county>.json, results/<race>/statewide.json: the Secretary of State's results API, saved by scripts/ca_results_save.py
+  sov/NN-<race>.xlsx: the Secretary of State's certified Statement of Vote, one file per statewide race: votes by county
+  sov/06-sov-summary.xlsx: its summary, for full names, parties, incumbents (marked *) and statewide totals
   census/ca2020.pl.zip: county codes, names and land area
 
 Maps every statewide contest with exactly one Democrat and one Republican. California's top-two system can put two candidates of one
 party in November (Insurance Commissioner had two Democrats), and Superintendent of Public Instruction is nonpartisan; those are left
 out and listed. There's no U.S. Senate race in California in 2026.
 
-Counting went on for weeks here. When saved on Nov. 9, 2026, about 3 million ballots were left to count (the Unprocessed Ballots
-Report, read in a browser; kept in data/raw/ca/results/2026-11-09/unprocessed-extract.json). That report can't be saved without a
-browser, so it isn't read any more. The feed as saved Dec. 8 was last updated Dec. 3; counties' final reports were due Dec. 4 and the
-Secretary of State certifies by Dec. 11, 2026 (dates from that report), so the results are still unofficial.
+Until 2026-12-15 this read the results site's feed (scripts/ca_results_save.py), whose last count, of Dec. 3, is the certified one but
+for 2 votes for each Democrat in Yolo County.
 
-Stops unless: every race has all 58 counties, matching the Census names; each county file's statewide block matches the race's
-statewide file; each candidate's counties add up to the statewide figure; and the API still says every precinct has reported.
+Stops unless: every race has all 58 counties, matching the Census names; its candidates and parties are the summary's; and each
+candidate's counties add up to both files' statewide totals.
 
 Run:  python scripts/build_ca_results.py
 """
 import io
 import json
 import re
+import xml.etree.ElementTree as ET
 import zipfile
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "ca"
 OUT = ROOT / "data" / "ca" / "results-2026.json"
-SITE_URL = "https://electionresults.sos.ca.gov/"
-COUNTIES_FINAL_BY, CERTIFY_BY = "Dec. 4, 2026", "Dec. 11, 2026"  # from the Unprocessed Ballots Report, read 2026-11-09
+SITE_URL = "https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/general-election-november-3-2026/statement-vote"
+CERTIFIED = "Dec. 11, 2026"  # the date on the Secretary of State's certificate, sov/19-sov-certificate.pdf
+RETRIEVED = "2026-12-15"
 SQ_M_PER_SQ_MI = 2_589_988.110336
 COUNTIES = 58
-PT = timezone(timedelta(hours=-8))
 
-# the API's race name: (our id, label). Governor first: the race this state opens on.
+# the file: (the summary's race name, our id). Governor first: the race this state opens on.
 RACES = {
-    "governor": ("governor", "Governor"),
-    "lieutenant-governor": ("lieutenant-governor", "Lieutenant Governor"),
-    "secretary-of-state": ("secretary-of-state", "Secretary of State"),
-    "controller": ("controller", "Controller"),
-    "treasurer": ("treasurer", "Treasurer"),
-    "attorney-general": ("attorney-general", "Attorney General"),
+    "20-gov": ("Governor", "governor"),
+    "23-lt-gov": ("Lieutenant Governor", "lieutenant-governor"),
+    "26-sos": ("Secretary of State", "secretary-of-state"),
+    "29-sco": ("Controller", "controller"),
+    "32-treasurer": ("Treasurer", "treasurer"),
+    "35-ag": ("Attorney General", "attorney-general"),
 }
-OTHER_RACES = ["insurance-commissioner", "superintendent-of-public-instruction"]
-PARTY = {"Dem": "DEM", "Rep": "REP", "Lib": "L", "Grn": "G", "PF": "PF", "AI": "AI", "Non": "NP"}
+OTHER_RACES = ["Insurance Commissioner", "Superintendent of Public Instruction"]
+PARTY = {"DEM": "DEM", "REP": "REP", "LIB": "L", "GRN": "G", "PF": "PF", "AI": "AI", "NP": "NP"}
 SUFFIX = {"SR", "JR", "II", "III", "IV"}
-
-
-def num(s):
-    return int(str(s).replace(",", ""))
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 
 def last_name(name):
@@ -58,8 +54,18 @@ def last_name(name):
     return words[-1].strip(",")
 
 
-def load(p):
-    return json.loads(p.read_text(encoding="utf-8"))
+def sheet(name):
+    """A workbook's first sheet: one {column letter: text} per row."""
+    z = zipfile.ZipFile(RAW / "sov" / f"{name}.xlsx")
+    shared = ["".join(t.text or "" for t in si.iter(NS + "t")) for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(NS + "si")]
+    rows = []
+    for r in ET.fromstring(z.read("xl/worksheets/sheet1.xml")).iter(NS + "row"):
+        row = {}
+        for c in r.iter(NS + "c"):
+            v = c.find(NS + "v")
+            if v is not None: row[re.match(r"[A-Z]+", c.get("r")).group(0)] = shared[int(v.text)] if c.get("t") == "s" else v.text
+        rows.append(row)
+    return rows
 
 
 # ---------- counties: code, name and land area from the Census file ----------
@@ -71,79 +77,64 @@ with zipfile.ZipFile(RAW / "census" / "ca2020.pl.zip").open("cageo2020.pl") as f
             counties.append(dict(fips=r[8].split("US")[1], name=r[86].removesuffix(" County"), landSqMi=round(float(r[-13]) / SQ_M_PER_SQ_MI, 3)))
 counties.sort(key=lambda c: c["fips"])
 assert len(counties) == COUNTIES, len(counties)
-slug = lambda name: name.lower().replace(" ", "-")
-index = {slug(c["name"]): i for i, c in enumerate(counties)}
+index = {c["name"]: i for i, c in enumerate(counties)}
 
-saved = load(RAW / "results" / "SAVED.json")
-RETRIEVED = datetime.fromisoformat(saved["savedAt"]).astimezone(PT).date().isoformat()
+# ---------- the summary: each statewide race's candidates, in the first three columns ----------
+summary, office = {}, None
+for row in sheet("06-sov-summary"):
+    text = (row.get("A") or "").strip()
+    if not text: office = None; continue
+    if row.get("B") == "Votes": office = text; summary[office] = []; continue
+    m = re.fullmatch(r"(.+?)(\*?), ([A-Z]+)", text)
+    if office and m: summary[office].append((m[1], m[3], int(row["B"]), bool(m[2])))
 
-
-def stamp(text):
-    m = re.fullmatch(r"(\w+) (\d+), (\d{4}), (\d+):(\d\d) ([ap])\.m\.", text)
-    assert m, text
-    return f"{m[1][:3]}. {m[2]}, {m[3]}, {m[4]}:{m[5]} {m[6].upper()}M PT"
-
-
-races, left_out = [], []
-updated = set()
-for api, (rid, label) in list(RACES.items()) + [(o, (None, None)) for o in OTHER_RACES]:
-    state = load(RAW / "results" / api / "statewide.json")
-    assert re.fullmatch(r"100% \(([\d,]+) of \1\) precincts reporting", state["Reporting"]), (api, state["Reporting"])
-    updated.add(state["ReportingTime"])
-    cands = [(c["Name"], c["Party"], num(c["Votes"]), c["incumbent"]) for c in state["candidates"]]
+races = []
+for file, (office, rid) in RACES.items():
+    cands = summary[office]
     parties = [p for _, p, _, _ in cands]
-    if rid is None:
-        assert parties.count("Dem") != 1 or parties.count("Rep") != 1, (api, "now a Democrat against a Republican: map it")
-        left_out.append((state["raceTitle"].split(" - ")[0], cands))
-        continue
-    assert parties.count("Dem") == 1 and parties.count("Rep") == 1, (api, parties)
-    table = [[0, 0, 0, 0] for _ in counties]
-    sums = [0] * len(cands)
-    seen = set()
-    for p in sorted((RAW / "results" / api).glob("*.json")):
-        if p.name == "statewide.json":
-            continue
-        county_block, state_block = load(p)
-        assert state_block == state, (api, p.name, "a county file's statewide block differs from the statewide file")
-        assert county_block["raceTitle"] == f"{state['raceTitle'].split(' - ')[0]} - {county_block['raceTitle'].split(' - ')[1]}", p
-        assert re.fullmatch(r"100% \(([\d,]+) of \1\) precincts reporting", county_block["Reporting"]), (api, p.name, county_block["Reporting"])
-        i = index[p.stem]
-        assert county_block["raceTitle"].endswith(f" - {counties[i]['name']} County Results"), (p, counties[i]["name"])
-        seen.add(p.stem)
-        names = [c["Name"] for c in county_block["candidates"]]
-        assert sorted(names) == sorted(n for n, *_ in cands), (api, p.name, "candidates differ from the state's")
-        votes = {c["Name"]: num(c["Votes"]) for c in county_block["candidates"]}
-        row = table[i]
-        for k, (n, party, _, _) in enumerate(cands):
-            v = votes[n]
-            row[{"Dem": 0, "Rep": 1}.get(party, 2)] += v
-            row[3] += v
-            sums[k] += v
-    assert seen == set(index), (api, "counties differ from the Census's")
-    assert sums == [v for _, _, v, _ in cands], (api, "counties don't add up to the statewide figures")
-    cs = [dict(name=n, last=last_name(n), party=PARTY[party], incumbent=bool(inc), votes=v) for n, party, v, inc in sorted(cands, key=lambda t: -t[2])]
-    races.append(dict(id=rid, office=state["raceTitle"].split(" - ")[0], label=label, group="Statewide", candidates=cs, counties=table))
+    assert parties.count("DEM") == 1 and parties.count("REP") == 1, (office, parties)
+    rows = sheet(file)
+    cols = sorted(rows[0])
+    here = [(re.sub(r"\s+", " ", rows[0][c]).strip().rstrip("*"), rows[1][c].strip()) for c in cols]  # * marks an incumbent
+    assert sorted(here) == sorted((n, p) for n, p, _, _ in cands), (office, here, "candidates differ from the summary's")
+    table, totals = [None] * COUNTIES, None
+    for row in rows[2:]:
+        name = (row.get("A") or "").strip()
+        if not name or name == "Percent": continue
+        votes = [int(row[c]) for c in cols]
+        if name == "State Totals": totals = votes; continue
+        assert totals is None and table[index[name]] is None, (office, name)
+        out = table[index[name]] = [0, 0, 0, sum(votes)]
+        for (_, party), v in zip(here, votes): out[{"DEM": 0, "REP": 1}.get(party, 2)] += v
+    assert all(table), (office, "a county is missing")
+    by_name = {n: v for (n, _), v in zip(here, totals)}
+    assert all(by_name[n] == v for n, _, v, _ in cands), (office, "totals differ from the summary's")
+    assert [sum(r[k] for r in table) for k in (0, 1)] == [next(v for _, p, v, _ in cands if p == q) for q in ("DEM", "REP")], office
+    assert sum(r[3] for r in table) == sum(totals), (office, "counties don't add up to the statewide totals")
+    cs = [dict(name=n, last=last_name(n), party=PARTY[party], incumbent=inc, votes=v) for n, party, v, inc in sorted(cands, key=lambda t: -t[2])]
+    races.append(dict(id=rid, office=office, label=office, group="Statewide", candidates=cs, counties=table))
 
-assert len(updated) == 1, updated
-UPDATED = stamp(updated.pop())
+left_out = [(o, summary[o]) for o in OTHER_RACES]
+for office, c in left_out:
+    parties = [p for _, p, _, _ in c]
+    assert len(c) == 2 and (parties.count("DEM") != 1 or parties.count("REP") != 1), (office, "now a Democrat against a Republican: map it")
 for row in races[0]["counties"]:
     assert row[3] >= 10, "a county with under 10 Governor votes"
 
 link = lambda url, text: f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
-word = {"Dem": "Democrat", "Rep": "Republican", "Non": "nonpartisan"}
+word = {"DEM": "Democrat", "REP": "Republican", "NP": "nonpartisan"}
 left_text = "; ".join(f"{office}, " + " and ".join(f"{n} ({word.get(p, p)})" for n, p, _, _ in sorted(c, key=lambda t: -t[2])) for office, c in left_out)
 out = dict(
     meta=dict(
         election="2026 General Election (Nov. 3, 2026)",
-        resultsSource="California Secretary of State, Election Results (unofficial results; certification due Dec. 11, 2026)",
+        resultsSource="California Secretary of State, Statement of Vote, Nov. 3, 2026 General Election (certified Dec. 11, 2026)",
         resultsUrl=SITE_URL,
-        resultsUpdated=UPDATED, retrieved=RETRIEVED,
+        resultsUpdated=CERTIFIED, retrieved=RETRIEVED,
         reporting=dict(counties=COUNTIES, countiesReporting=COUNTIES),
         landSource="U.S. Census Bureau, 2020 Census Redistricting Data (P.L. 94-171), county land area (AREALAND)",
         countyRow="counties[i] = [Democratic votes, Republican votes, all other votes, total votes] for meta.counties[i]",
         sources=[
-            f"California Secretary of State, {link(SITE_URL, 'Election Results')}, Nov. 3, 2026 general election: unofficial results by county from the site's results feed, as of {UPDATED}, retrieved {RETRIEVED}. The State of California's {link('https://www.ca.gov/use/', 'Conditions of Use')} say information on its websites is, unless otherwise indicated, in the public domain.",
-            f"Counties were due to report their final results by {COUNTIES_FINAL_BY}, and the Secretary of State certifies them by {CERTIFY_BY}. Until then the site marks these results unofficial.",
+            f"California Secretary of State, {link(SITE_URL, 'Statement of Vote')}, Nov. 3, 2026 general election: the certified results by county, {CERTIFIED}, retrieved {RETRIEVED}. The State of California's {link('https://www.ca.gov/use/', 'Conditions of Use')} say information on its websites is, unless otherwise indicated, in the public domain.",
             f"Left out, because they aren't a Democrat against a Republican: {left_text}. There's no U.S. Senate race in California in 2026. Ballot measures, and races not on the ballot statewide, aren't here either.",
             f"U.S. Census Bureau, {link('https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html', '2020 Census Redistricting Data')} (P.L. 94-171): county land area and codes, cities, and each block's location and adults, for placing dots within a county.",
             f"U.S. Census Bureau, {link('https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', '2020 TIGER/Line&reg; Shapefiles')}, tabulation blocks: where people were counted, for keeping dots off empty land. TIGER/Line&reg; is a registered trademark of the Census Bureau; the land grid here isn't a Census Bureau product.",
@@ -157,7 +148,7 @@ out = dict(
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 print("left out:", [o for o, _ in left_out])
-print(f"OK: {len(races)} races on {COUNTIES} counties; unofficial, certification due {CERTIFY_BY}; as of {UPDATED}, retrieved {RETRIEVED}.")
+print(f"OK: {len(races)} races on {COUNTIES} counties; certified {CERTIFIED}, retrieved {RETRIEVED}.")
 for r in races:
     d = next(c for c in r["candidates"] if c["party"] == "DEM"); p = next(c for c in r["candidates"] if c["party"] == "REP")
     print(f"  {r['id']:20} {d['name']} {d['votes']:,} vs {p['name']} {p['votes']:,}; total {sum(row[3] for row in r['counties']):,}; D carried {sum(row[0] > row[1] for row in r['counties'])} counties")
